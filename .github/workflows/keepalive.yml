@@ -1,0 +1,18 @@
+name: Garder Supabase actif
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # tous les jours vers 7h-8h (heure de Paris)
+  workflow_dispatch:        # lancement manuel possible depuis l'onglet Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Requête vers la base (clé publique, aucune donnée lue)
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: sb_publishable_3v_dniFC5GrWjZD5Ulh0wQ_lNltVonf" \
+            "https://vykywdumctjqmhiicekf.supabase.co/rest/v1/checks?select=k&limit=1")
+          echo "Réponse HTTP $code"
+          test "$code" = "200"
