@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Auto-contrôles">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Auto-contrôles R+4</title>
+<style>
+:root{
+  --red:#FF0000; --black:#000; --ok:#2E9E2D; --nok:#E5000F;
+  --bg:#F2F2F2; --surface:#FFFFFF; --fg:#1A1A1A; --muted:#5C5C5C; --line:#D9D9D9;
+  --ok-soft:#E3F3E2; --nok-soft:#FDE3E5; --bar:#262626;
+  --font:Arial,"Helvetica Neue",Helvetica,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121212; --surface:#1F1F1F; --fg:#F2F2F2; --muted:#A6A6A6; --line:#333;
+  --ok:#3DB83C; --nok:#FF3B47; --ok-soft:#18321a; --nok-soft:#3a1519; --bar:#3a3a3a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121212; --surface:#1F1F1F; --fg:#F2F2F2; --muted:#A6A6A6; --line:#333;
+  --ok:#3DB83C; --nok:#FF3B47; --ok-soft:#18321a; --nok-soft:#3a1519; --bar:#3a3a3a; color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.3;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--black);z-index:10}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--black);color:#fff;
+  padding:10px max(16px,env(safe-area-inset-left,0px)) 12px max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:12px;min-height:34px}
+.brand img{height:30px;width:auto;display:block}
+.brand h1{margin:0;font-size:17px;font-weight:700;margin-left:auto;text-align:right}
+.back{appearance:none;border:0;background:var(--red);color:#fff;font:inherit;font-weight:700;
+  height:40px;padding:0 14px;border-radius:8px;display:none;cursor:pointer}
+.nav .back{display:block}
+.nav .brand img{display:none}
+.nav .brand h1{margin-left:0;text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum{margin-top:10px}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--bar)}
+.bar i{display:block;height:100%}
+.bar .o{background:var(--ok)} .bar .n{background:var(--red)}
+.counts{display:flex;gap:14px;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.counts b{font-size:16px}
+.c-ok b{color:#6BE06A} .c-nok b{color:#FF6B73} .c-rest{color:#CFCFCF}
+main{padding:14px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto}
+.item{appearance:none;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  font:inherit;border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;cursor:pointer;min-height:64px}
+.item:active{transform:scale(.99)}
+.item .nm{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.item .sub{grid-column:1;font-size:13px;color:var(--muted)}
+.pill{grid-row:1/3;grid-column:2;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;
+  padding:6px 12px;border-radius:999px;background:var(--bg);color:var(--fg);min-width:58px;text-align:center}
+.pill.done{background:var(--ok);color:#fff}
+.pill.bad{background:var(--nok);color:#fff}
+.mini{grid-column:1/3;height:6px;border-radius:3px;background:var(--bg);overflow:hidden;display:flex;margin-top:4px}
+.mini i{height:100%;display:block}.mini .o{background:var(--ok)}.mini .n{background:var(--nok)}
+.ctl{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ctl.s-ok{border-color:var(--ok);background:var(--ok-soft)}
+.ctl.s-nok{border-color:var(--nok);background:var(--nok-soft)}
+.ctl .lb{font-size:19px;font-weight:700;padding:2px 4px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{appearance:none;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:18px;font-weight:700;
+  height:60px;border-radius:12px;cursor:pointer;letter-spacing:.02em}
+.btn:active{transform:scale(.97)}
+.btn.ok{color:var(--ok);border-color:var(--ok)}
+.btn.nok{color:var(--nok);border-color:var(--nok)}
+.btn.ok.on{background:var(--ok);color:#fff}
+.btn.nok.on{background:var(--nok);color:#fff}
+.all{appearance:none;border:0;background:var(--ok);color:#fff;font:inherit;font-weight:700;font-size:17px;height:56px;border-radius:12px;cursor:pointer}
+.all[disabled]{background:var(--line);color:var(--muted);cursor:default}
+.tools{display:flex;gap:10px;margin-top:8px}
+.ghost{appearance:none;flex:1;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:14px;height:46px;border-radius:10px;cursor:pointer}
+.ghost.warn{border-color:var(--nok);color:var(--nok)}
+.hint{font-size:13px;color:var(--muted);padding:0 4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--black);color:#fff;
+  padding:10px 16px;border-radius:999px;font-size:14px;z-index:20}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.item:active,.btn:active{transform:none}}
+[hidden]{display:none!important}
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="brand">
+    <button class="back" id="back" type="button">‹ Retour</button>
+    <img alt="Eiffage Énergie Systèmes" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNzY0IDEwNzUiPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTIzNyA1OTBjLTEgMC0xLTE2LTEtMzVsMC0zNSAxNTQgMGwxNTMgMCAwIDM2bDAgMzUtMTUzIDBsLTE1MyAwIDAtMXpNNTkxIDM5M2wtMS0xNTctMTU2IDBsLTE1NyAwIDM1LTM2bDM1LTM1IDE1NyAwbDE1NyAwIDAgMTU4bDAgMTU4LTM1IDM0bC0zNSAzNSAwLTE1N3pNMjM2IDQzN2wwLTM1IDE1NCAwbDE1MyAwIDAgMzVsMCAzNS0xNTMgMGwtMTU0IDAgMC0zNXpNMjM2IDMxOWwwLTM1IDE1NC0xbDE1MyAwIDAgMzVsMCAzNi0xNTQgMGwtMTUzIDAgMC0zNXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMjc1IDgzOWMtNC0xLTktMy0xMi01bC01LTItNi02bC02LTYtMy02Yy0yLTMtNC04LTQtMTJsLTItNSAwLTEwbDAtMTAgMS01YzEtMyAzLTkgNS0xMmwzLTYgNi02bDYtNyA2LTJjMy0yIDktNCAxMi01bDYtMSAxNCAwbDEyIDEgNyAyYzMgMSA5IDQgMTIgNmw1IDMtNyA3bC03IDctNC0zYy0yLTItNi00LTktNWwtNS0xLTkgMGwtOSAwLTcgM2wtNiAzLTUgNmwtNCA1LTIgN2wtMiA2IDAgNmwwIDYgMSA2YzIgNiA0IDEwIDkgMTZsNCA0IDUgM2w1IDMgMTMtMWwxMyAwIDQtMmw2LTIgMC0xMmwwLTEyLTExIDBsLTExIDAgMC05bDAtOCAyMCAwbDIwIDAgMCAyN2wwIDI2LTYgM2MtMyAxLTkgMy0xMyA0bC03IDItMTMgMWwtMTMgMC03LTJ6TTE1NzEgODM5Yy03LTEtMTQtNS0xNy05bC0zLTMgNi03bDctNiA0IDNjMiAyIDUgNSA3IDVsNCAyIDYgMGw1IDAgNS0ybDQtMiAyLTNsMi0zIDAtM2MwLTUtMi04LTUtMTBsLTQtMy0xMS00Yy02LTItMTMtNS0xNS02bC00LTItNC00bC00LTUtMS00YzAtMi0xLTYtMS05bDAtNiAyLTVsMS00IDUtNmw2LTUgNi0ybDYtMiAxMC0xbDEwIDAgNiAxYzYgMiAxNSA3IDE1IDljMCAxLTMgNC02IDhsLTcgNi0yLTJsLTMtMy02LTJsLTUtMS01IDBjLTIgMS02IDItNyAzbC00IDItMSAzbC0yIDMgMCA0bDEgMyAyIDJjMiAzIDExIDcgMjAgMTBjMTEgMyAyMCA5IDI0IDE2bDEgMyAxIDhsMCA4LTIgNmwtMiA2LTQgNGMtNCA0LTEwIDgtMTggMTBsLTQgMS04IDBsLTggMC01LTJ6TTE3NjEgODM5Yy03LTEtMTQtNS0xOC05bC0zLTMgNy02bDctNyA0IDRjMiAyIDYgNCA4IDVsMyAxIDYgMGw2IDAgNC0ybDQtMiAyLTNsMi0zIDAtNGwwLTQtMy0zYy0zLTQtNy02LTE4LTljLTE1LTUtMjEtMTAtMjUtMTdsLTItNSAwLThsLTEtOCA0LTZsMy02IDUtM2w0LTQgNy0ybDYtMiA5IDBsOSAwIDYgMmw3IDIgNCAzbDQgMy03IDdsLTYgNy0yLTJjLTMtMy04LTUtMTItNWwtNC0xLTUgMWwtNCAwLTMgMmwtMyAzLTIgM2wtMSA0IDEgNGwxIDMgNSAzbDQgMyAxMCAzYzUgMiAxMiA0IDE1IDZsNSAzIDMgNGMyIDIgMyA2IDQgOGwxIDMgMCA4bC0xIDktMyA1bC0zIDYtNCAzYy0zIDItNyA0LTEwIDVsLTUgMi0xMCAxbC0xMCAwLTUtMnpNMjI3OCA4MzljLTctMS0xNC01LTE4LTlsLTItMyA3LTZsNy03IDMgNGMyIDEgNiA0IDggNGwzIDIgNiAwbDYgMCA0LTJjMi0xIDUtMyA2LTVsMi0yIDAtNWwwLTQtMy0zYy0zLTQtNy02LTE5LTEwbC0xMC0zLTQtM2wtNS0zLTMtNGwtMy00LTEtNWwtMS01IDAtNWwxLTUgMy02bDMtNSA1LTRsNS00IDYtMmw2LTIgOSAwbDkgMCA1IDFjNSAyIDggMyAxMyA3bDMgMi03IDdsLTYgNy0yLTJjLTItMS00LTMtNi00bC00LTEtNyAwbC03IDAtMyAyYy0yIDEtNCAzLTUgNGwtMSAyIDAgNGMwIDIgMCA1IDEgNmMxIDMgOCA2IDE4IDEwYzEwIDMgMTcgNiAyMSAxMGw0IDMgMiA0bDIgNSAwIDhsMCA4LTEgM2MtMSAyLTMgNS00IDhsLTMgNC01IDNsLTYgNC01IDFsLTYgMi04IDBsLTcgMC02LTJ6TTgyNyA3ODZsMC01MSAzNCAwbDM0IDAgMCA5bDAgOC0yNSAwbC0yNSAwIDAgMTJsMCAxMyAyNCAwbDI0IDAgMCA5bDAgOC0yNCAwbC0yNCAwIDAgMTRsMCAxNCAyNyAwbDI2IDAgMCA4bDAgOC0zNiAwbC0zNSAwIDAtNTJ6TTkyMyA3ODZsMC01MSAxMiAwbDEzIDAgMjQgMzhjMTMgMjAgMjUgMzcgMjUgMzhsMSAwIDAtMzhsMC0zOCA5IDBsOSAwIDAgNTFsMCA1Mi0xMiAwbC0xMiAwLTI0LTM5bC0yNi0zOSAwIDM5bDAgMzktMTAgMGwtOSAwIDAtNTJ6TTEwNDcgNzg2bDAtNTEgMzQgMGwzNCAwIDAgOWwwIDgtMjUgMGwtMjUgMCAwIDEybDAgMTMgMjMgMGwyNCAwIDAgOWwwIDgtMjQgMGwtMjMgMCAwIDE0bDAgMTQgMjcgMGwyNiAwIDAgOGwwIDgtMzYgMGwtMzUgMCAwLTUyek0xMTQzIDc4NmwwLTUxIDI0IDBsMjUgMSA1IDFjMiAxIDcgMyAxMCA1bDQgNCAzIDVsMyA1IDAgOGwwIDgtMiA2bC0zIDQtMyA0bC0zIDMtNiAyYy0zIDEtNiAzLTYgM2MxIDAgNiAxMCAxMyAyMmM3IDExIDEzIDIxIDEzIDIxYzAgMS01IDEtMTEgMWwtMTEgMC0xMS0yMWwtMTItMjEtNy0xbC03IDAgMCAyMWwwIDIyLTkgMGwtOSAwIDAtNTJ6TTEzNjIgNzg3bDAtNTEgMTAtMWw5IDAgMCA1MWwwIDUyLTEwIDBsLTkgMCAwLTUxek0xNDExIDc4NmwwLTUxIDM0IDBsMzQgMCAwIDlsMCA4LTI1IDBsLTI1IDAgMCAxMmwwIDEzIDI0IDBsMjMgMSAwIDhsMCA4LTIzIDBsLTI0IDAgMCAxNGwwIDE0IDI3IDBsMjYgMCAwIDhsMCA4LTM2IDBsLTM1IDAgMC01MnpNMTY3NCA4MTZsMC0yMi0xOS0yOWwtMjAtMjkgMTEtMWwxMSAwIDIgMWMwIDEgNiAxMCAxMyAyMWwxMSAxOSAxLTFjMCAwIDYtOSAxMy0yMGwxMi0yMCAxMSAwbDExIDAtMSAxYzAgMS05IDE1LTE5IDMwbC0xOSAyOSAwIDIxbDAgMjItOSAwbC05IDAgMC0yMnpNMTg2MCA3OTVsMC00My0xNiAwbC0xNiAwIDAtOGwwLTkgNDEgMGw0MSAwIDAgOWwwIDgtMTYgMGwtMTYgMCAwIDQzbDAgNDMtOSAwbC05IDAgMC00M3pNMTkzMCA3ODZsMC01MSAzNCAwbDM0IDAgMCA5bDAgOC0yNSAwbC0yNSAwIDAgMTJsMCAxMyAyNCAwbDI0IDEgMCA4bDAgOC0yNCAwbC0yNCAwIDAgMTRsMCAxNCAyNiAwbDI3IDAgMCA4bDAgOC0zNSAwbC0zNiAwIDAtNTJ6TTIwMjcgNzg2bDAtNTEgMTQgMGwxNCAwIDEzIDM1YzcgMjAgMTQgMzYgMTQgMzZjMCAxIDYtMTUgMTQtMzVsMTQtMzUgMTQtMWwxNCAwIDAgNTFsMCA1Mi05IDBsLTkgMCAwLTQybDAtNDItMTEgMzBjLTYgMTYtMTMgMzUtMTYgNDJsLTQgMTItNyAwbC02IDAtMTQtMzhjLTgtMjEtMTUtNDAtMTYtNDJsLTItNCAwIDQybDAgNDItOCAwbC05IDAgMC01MnpNMjE2OCA3ODdsMC01MSAzNS0xbDM0IDAgMCA4bDAgOS0yNSAwbC0yNSAwIDAgMTJsMCAxMyAyMyAwbDI0IDAgMCA5bDAgOC0yNCAwbC0yMyAwIDAgMTRsMCAxNCAyNyAwbDI2IDAgMCA4bDAgOC0zNiAwbC0zNiAwIDAtNTF6TTExOTEgNzc3YzEtMSAzLTMgNC00bDItMiAxLTVsMC01LTEtM2wtMi0zLTQtMmwtMy0xLTE0LTFsLTEzIDAgMCAxNGwwIDE0IDEzIDBsMTQtMSAzLTF6TTg1NCA3MjdjMCAwIDMtNSA3LTEwbDctMTAgOSAwbDEwIDAtMTAgMTBsLTkgMTEtNyAwYy00IDAtNyAwLTctMXpNMTk0NiA3MThsLTEwLTEwIDktMWM0IDAgOSAwIDEwIDBjMSAxIDE0IDE5IDE0IDIwYzAgMS0zIDEtNyAxbC03IDAtOS0xMHpNMjExNCA1OTRjLTQ3LTUtODMtMjQtMTAzLTU1bC02LTktNC0xMGMtNC0xMi02LTIwLTgtMzRsLTItMTAgMC0xNGwwLTE1IDEtMTFjMTAtNjkgNTMtMTIzIDExNi0xNDVjMjAtNyA0MC0xMSA2NC0xMmwxNCAwIDEzIDFjMjMgMiA0NSA4IDY0IDE3bDggMyAwIDJjLTEgMS0zIDgtNSAxNWMtMSA3LTQgMTUtNCAxN2wtMSAzLTUtM2MtMTUtMTEtNDAtMTktNjEtMjFsLTktMS0xMCAxYy0xMiAxLTIyIDQtMzMgOWwtOCA0LTggNmMtMjggMjEtNDcgNTktNTQgMTA0bC0xIDEwIDAgMTVsMCAxNCAxIDExYzEgNyAzIDE2IDUgMjFsMiA5IDQgOGw1IDEwIDUgNmw2IDYgNiA0bDUgMyA5IDNsOCAzIDEyIDFsMTIgMCA4LTFjNS0xIDgtMiA5LTJjMCAwIDMtMjMgNy01MWM0LTI4IDctNTEgOC01MWwwLTEgNDAgMGwzOSAwIDAgM2MwIDEtNCAyOC04IDU5bC05IDU3LTYgM2MtMTggNy00MyAxNC02NCAxN2wtMTIgMS0yMCAwbC0yMCAxLTEwLTF6TTgxNSA1OTBjMC0xIDQzLTMwNSA0My0zMDZsMS0xIDg5IDBjNDkgMCA4OSAwIDg5IDBjMCAxLTQgMzAtNSAzMmwwIDItNDkgMGwtNDkgMCAwIDJjLTEgMi0xNCA5NS0xNCA5NmwwIDEgNDYgMGw0NSAwIDAgMWMwIDEtMSA3LTIgMTVjLTEgNy0yIDEzLTIgMTNsMCAxLTQ2IDBsLTQ1IDAtOCA1M2MtNCAyOS03IDU0LTggNTVsMCAzIDQ5IDBsNDkgMCAwIDFjMCAyLTQgMzAtNCAzMmwtMSAxLTg5IDBjLTQ5IDAtODkgMC04OS0xek0xMDY0IDU4N2MxLTIgMTAtNzEgMjItMTUzYzEyLTgxIDIxLTE0OSAyMS0xNTBsMS0xIDM5IDBsNDAgMCAwIDJjMCAyLTQyIDI5OC00MyAzMDNsMCAzLTQwIDBsLTQwIDAgMC00ek0xMjI4IDU4OWMwLTIgNDEtMjk1IDQzLTMwM2wwLTMgODkgMGw4OSAwIDAgM2MwIDEtMSA4LTIgMTZjLTEgNy0yIDEzLTIgMTRsMCAxLTQ5IDBsLTUwIDAtNyA0OWwtNyA1MCA0NiAwbDQ2IDAtMSAxYzAgMSAwIDctMiAxNWwtMSAxNC00NiAwYy0yNSAwLTQ2IDAtNDYgMWMwIDItMjAgMTQzLTIxIDE0M2wwIDEtNDAgMGwtMzkgMCAwLTJ6TTE0NzIgNTkwYzAtMiA0MS0yOTQgNDMtMzAzbDAtNCA4OSAwYzQ5IDAgODkgMCA4OSAwYzAgMSAwIDgtMiAxN2MtMSA4LTIgMTYtMiAxNmwwIDEtNDkgMGwtNTAgMC02IDQ4Yy00IDI3LTcgNDktNyA1MGwwIDEgNDYgMGw0NSAwIDAgMmMtMSAxLTIgOC0zIDE1bC0xIDEzLTQ2IDBsLTQ2IDAgMCAxYzAgMS00IDMzLTEwIDcyYy02IDM5LTEwIDcxLTEwIDcxbDAgMS00MCAwbC00MCAwIDAtMXpNMTY1OCA1ODZjMi0yIDQxLTcyIDg3LTE1NGw4NS0xNDggMjctMWwyOCAwIDEgNWM1IDIyIDYzIDMwMSA2MyAzMDJsMCAxLTM4IDBsLTM3LTEtMTAtNDNjLTUtMjQtOS00Ni0xMC00OWwtMS01LTQ5IDBsLTQ5IDEtMjYgNDZjLTE1IDI1LTI3IDQ3LTI4IDQ4bC0yIDMtMjIgMGwtMjEgMCAyLTV6TTIzMDUgNTkxYzAtMiA0My0zMDYgNDMtMzA3bDEtMSA4OSAwbDg5IDAgMCAxYzAgMC0xIDgtMiAxNmwtMyAxNi00OSAxbC00OSAwIDAgMmMtMSAyLTE0IDk1LTE0IDk2bDAgMSA0NiAwbDQ1IDAgMCAxYzAgMS0xIDctMiAxNWMtMSA3LTIgMTMtMiAxM2wwIDEtNDYgMGwtNDUgMC04IDUzYy00IDI5LTcgNTQtOCA1NWwwIDMgNDkgMGw0OSAwIDAgMWMwIDMtNCAzMS01IDMybDAgMS04OSAwYy00OSAwLTg5IDAtODkgMHpNMTg0NiA0NjJjMC0yLTIwLTkzLTIwLTkzYzAgMC0xMiAyMC0yNiA0NWMtMTQgMjQtMjYgNDYtMjcgNDdsLTEgMiAzNyAwbDM3IDAgMC0xeiIvPjwvc3ZnPg==">
+    <h1 id="ttl">Auto-contrôles R+4</h1>
+  </div>
+  <div class="sum" id="sum"></div>
+</header>
+<main id="view"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const DATA=[{"f":"LAC","e":[{"r":"C-N4-4305-LAC-401","c":["Alim 230 V","Alim 24 V","ETOR BOA","Thermostat"]},{"r":"C-N4-4312-LAC-402","c":["Alim 230 V","Alim 24 V","ETOR BOA","Thermostat"]},{"r":"C-N4-4317-LAC-403","c":["Alim 230 V","Alim 24 V","ETOR BOA","Thermostat"]}]},{"f":"FAC","e":[{"r":"C-N4-4305-FAC-401.1","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.2","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.3","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.4","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.5","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.1","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.2","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.3","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.4","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.5","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.6","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]}]},{"f":"HFC","e":[{"r":"C-N4-H-002","c":["Alim registre","Alim variateur","Alim extracteur","Odm Variateur sur FdC registre","Inter"]},{"r":"C-N4-H001","c":["Alim registre","Alim variateur","Alim extracteur","Odm Variateur sur FdC registre","Inter"]}]},{"f":"VC","e":[{"r":"C-N4-K7-01","c":["Alim 230 V"]},{"r":"C-N4-K7-02","c":["Alim 230 V"]},{"r":"C-N4-K7-03","c":["Alim 230 V"]},{"r":"C-N4-K7-04","c":["Alim 230 V"]},{"r":"Batterie 401","c":["Alim 230 V"]},{"r":"Batterie 402","c":["Alim 230 V"]}]},{"f":"CC100","e":[{"r":"CC100 (repère à confirmer)","c":["Alim CC100","Alim variateur","Alim Sonde P","Alim extracteur"]}]},{"f":"AV","e":[{"r":"C-N4-A-001","c":["Alim extracteur"]},{"r":"C-N4-A-002","c":["Alim extracteur"]}]},{"f":"VMC","e":[{"r":"VMC (repère à confirmer)","c":["Défaut VMC"]}]},{"f":"BECS","e":[{"r":"BEC-C-N4-001","c":["Alim"]},{"r":"BEC-C-N4-002","c":["Alim"]},{"r":"BEC-C-N4-003","c":["Alim"]},{"r":"BEC-C-N4-004","c":["Alim"]},{"r":"BEC-C-N4-005","c":["Alim"]},{"r":"BEC-C-N4-006","c":["Alim"]}]},{"f":"BOA","e":[{"r":"C-N4-4305-RMO-401.6","c":["Alim","Inter"]},{"r":"C-N4-4312-RMO-402.8","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.1","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.2","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.3","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.4","c":["Alim","Inter"]}]}];
+const LS="autocontroles-r4";
+let S={}, doc=null, exists=false, pending=0, chain=Promise.resolve(), armed=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=(f,e,c)=>f+"_"+e+"_"+c;
+
+function stat(list){let o=0,n=0,t=0;for(const k of list){t++;if(S[k]==="ok")o++;else if(S[k]==="nok")n++}return{o,n,t,r:t-o-n}}
+const keysEq=(f,e)=>DATA[f].e[e].c.map((_,c)=>key(f,e,c));
+const keysFam=f=>DATA[f].e.flatMap((_,e)=>keysEq(f,e));
+const keysAll=()=>DATA.flatMap((_,f)=>keysFam(f));
+
+function pillClass(s){return s.n?"pill bad":(s.r===0&&s.t?"pill done":"pill")}
+function miniBar(s){return `<div class="mini"><i class="o" style="width:${s.t?s.o/s.t*100:0}%"></i><i class="n" style="width:${s.t?s.n/s.t*100:0}%"></i></div>`}
+
+function route(){
+  const h=location.hash.slice(1);
+  let m=/^f(\d+)e(\d+)$/.exec(h); if(m&&DATA[+m[1]]&&DATA[+m[1]].e[+m[2]])return{f:+m[1],e:+m[2]};
+  m=/^f(\d+)$/.exec(h); if(m&&DATA[+m[1]]){const f=+m[1];return DATA[f].e.length===1?{f,e:0}:{f}}
+  return{};
+}
+function go(h){location.hash=h}
+
+function render(){
+  const r=route(), a=stat(keysAll());
+  $("top").classList.toggle("nav",r.f!==undefined);
+  $("sum").innerHTML=`<div class="bar"><i class="o" style="width:${a.o/a.t*100}%"></i><i class="n" style="width:${a.n/a.t*100}%"></i></div>
+    <div class="counts"><span class="c-ok"><b>${a.o}</b> OK</span><span class="c-nok"><b>${a.n}</b> NOK</span><span class="c-rest"><b>${a.r}</b> à faire</span></div>`;
+  const v=$("view");
+  if(r.f===undefined){
+    $("ttl").textContent="Auto-contrôles R+4";
+    v.innerHTML=DATA.map((F,f)=>{const s=stat(keysFam(f));
+      return `<button class="item" type="button" data-go="f${f}"><span class="nm">${esc(F.f)}</span>
+        <span class="${pillClass(s)}">${s.o+s.n}/${s.t}</span>
+        <span class="sub">${F.e.length} équipement${F.e.length>1?"s":""}${s.n?` · ${s.n} NOK`:""}</span>${miniBar(s)}</button>`}).join("")
+      +`<div class="tools"><button class="ghost" type="button" id="copy">Copier les NOK</button>
+        <button class="ghost${armed?" warn":""}" type="button" id="reset">${armed?"Confirmer : tout effacer":"Tout remettre à zéro"}</button></div>`;
+  }else if(r.e===undefined){
+    const F=DATA[r.f]; $("ttl").textContent=F.f;
+    v.innerHTML=F.e.map((E,e)=>{const s=stat(keysEq(r.f,e));
+      return `<button class="item" type="button" data-go="f${r.f}e${e}"><span class="nm">${esc(E.r)}</span>
+        <span class="${pillClass(s)}">${s.o+s.n}/${s.t}</span>
+        <span class="sub">${s.n?s.n+" NOK":s.r===0?"Terminé":s.r+" à faire"}</span>${miniBar(s)}</button>`}).join("");
+  }else{
+    const E=DATA[r.f].e[r.e]; $("ttl").textContent=E.r;
+    const s=stat(keysEq(r.f,r.e));
+    v.innerHTML=E.c.map((lab,c)=>{const k=key(r.f,r.e,c),st=S[k]||"";
+      return `<div class="ctl${st?" s-"+st:""}"><div class="lb">${esc(lab)}</div><div class="btns">
+        <button class="btn ok${st==="ok"?" on":""}" type="button" data-k="${k}" data-v="ok" aria-pressed="${st==="ok"}">OK</button>
+        <button class="btn nok${st==="nok"?" on":""}" type="button" data-k="${k}" data-v="nok" aria-pressed="${st==="nok"}">NOK</button></div></div>`}).join("")
+      +`<button class="all" type="button" id="all"${s.r===0?" disabled":""}>Tout le reste en OK</button>
+        <div class="hint">Un second appui sur le même bouton annule le choix.</div>`;
+  }
+}
+
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,1800)}
+
+function persist(patch){
+  Object.assign(S,patch);
+  for(const k in S) if(S[k]==="") delete S[k];
+  if(!doc){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}return}
+  pending++;
+  const body={};for(const k in patch)body[k]=patch[k];
+  chain=chain.then(()=>exists?doc.update(body):doc.set(body)).then(()=>{exists=true}).catch(()=>toast("Enregistrement impossible")).then(()=>{pending--});
+}
+
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest("[data-go],[data-k],#all,#back,#copy,#reset"); if(!t)return;
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.id==="back"){const r=route();
+    if(r.e!==undefined&&DATA[r.f].e.length>1)go("f"+r.f);else go("");return}
+  if(t.dataset.k){const k=t.dataset.k,v=t.dataset.v;persist({[k]:S[k]===v?"":v});
+    try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}render();return}
+  if(t.id==="all"){const r=route(),p={};keysEq(r.f,r.e).forEach(k=>{if(!S[k])p[k]="ok"});persist(p);render();return}
+  if(t.id==="copy"){
+    const L=[];DATA.forEach((F,f)=>F.e.forEach((E,e)=>{const bad=E.c.filter((_,c)=>S[key(f,e,c)]==="nok");if(bad.length)L.push(E.r+" : "+bad.join(", "))}));
+    const txt=L.length?"NOK R+4\n"+L.join("\n"):"Aucun NOK";
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Copié"),()=>toast(L.length?L.length+" équipement(s) NOK":"Aucun NOK"));return}
+  if(t.id==="reset"){
+    if(!armed){armed=true;render();setTimeout(()=>{armed=false;if(!route().f&&route().f!==0)render()},4000);return}
+    armed=false;const p={};Object.keys(S).forEach(k=>p[k]="");
+    if(doc){S={};pending++;chain=chain.then(()=>doc.set({})).then(()=>{exists=true}).catch(()=>toast("Enregistrement impossible")).then(()=>{pending--})}
+    else{S={};try{localStorage.removeItem(LS)}catch(e){}}
+    render();toast("Remis à zéro")}
+});
+window.addEventListener("hashchange",()=>{window.scrollTo(0,0);render()});
+
+try{const raw=localStorage.getItem(LS);if(raw)S=JSON.parse(raw)||{}}catch(e){}
+render();
+
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
