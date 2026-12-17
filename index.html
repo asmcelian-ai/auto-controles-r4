@@ -148,8 +148,7 @@ function render(){
         <span class="${pillClass(s)}">${s.o+s.n}/${s.t}</span>
         <span class="sub">${F.e.length} équipement${F.e.length>1?"s":""}${s.n?` · ${s.n} NOK`:""}</span>${miniBar(s)}</button>`}).join("")
       +`<div class="exp"><button class="export" type="button" id="xpdf">Exporter en PDF</button><button class="export" type="button" id="xls">Exporter en Excel</button></div><p class="hint">Récap complet à l'instant T : OK, NOK, à faire et commentaires.</p><div class="exp"><button class="ghost" type="button" id="bksave">Sauvegarder (fichier)</button><button class="ghost" type="button" id="bkload">Charger une sauvegarde</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p class="hint">Pour copier vos données sur un autre appareil : sauvegardez ici, puis chargez le fichier là-bas.</p>`
-      +`<div class="tools"><button class="ghost" type="button" id="copy">Copier NOK et commentaires</button>
-        <button class="ghost${armed?" warn":""}" type="button" id="reset">${armed?"Confirmer : tout effacer":"Tout remettre à zéro"}</button></div>`;
+      +`<div class="tools"><button class="ghost${armed?" warn":""}" type="button" id="reset">${armed?"Confirmer : tout effacer":"Tout remettre à zéro"}</button></div>`;
   }else if(r.e===undefined){
     const F=DATA[r.f]; $("ttl").textContent=F.f;
     v.innerHTML=F.e.map((E,e)=>{const s=stat(keysEq(r.f,e)),nc=keysEq(r.f,e).filter(k=>S["c_"+k]).length;
@@ -183,7 +182,7 @@ function persist(patch){
 }
 
 document.addEventListener("click",ev=>{
-  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#done,#copy,#reset,#xpdf,#xls,#bksave,#bkload"); if(!t)return;
+  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#done,#reset,#xpdf,#xls,#bksave,#bkload"); if(!t)return;
   const ta=$("cmt");
   if(editing&&ta&&!(t.dataset.cs||t.dataset.cd||t.dataset.cx)){persist({["c_"+editing]:ta.value.trim()});editing=null}
   if(t.dataset.ce){editing=t.dataset.ce;render();const a=$("cmt");if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}return}
@@ -203,10 +202,6 @@ document.addEventListener("click",ev=>{
   if(t.dataset.k){const k=t.dataset.k,v=t.dataset.v;persist({[k]:S[k]===v?"":v});
     try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}render();return}
   if(t.id==="all"){const r=route(),p={};keysEq(r.f,r.e).forEach(k=>{if(!S[k])p[k]="ok"});persist(p);render();return}
-  if(t.id==="copy"){
-    const L=[];DATA.forEach((F,f)=>F.e.forEach((E,e)=>{const rows=[];E.c.forEach((lab,c)=>{const k=key(f,e,c),st=S[k],cm=S["c_"+k];if(st==="nok"||cm)rows.push("  "+lab+" : "+(st==="nok"?"NOK":st==="ok"?"OK":"à faire")+(cm?" - "+cm:""))});if(rows.length)L.push(E.r+"\n"+rows.join("\n"))}));
-    const txt=L.length?"Récap R+4 (NOK et commentaires)\n"+L.join("\n"):"Aucun NOK ni commentaire";
-    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Copié"),()=>toast(L.length?L.length+" équipement(s) à signaler":"Rien à signaler"));return}
   if(t.id==="reset"){
     if(!armed){armed=true;render();setTimeout(()=>{armed=false;if(!route().f&&route().f!==0)render()},4000);return}
     armed=false;const p={};Object.keys(S).forEach(k=>p[k]="");
