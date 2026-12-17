@@ -73,6 +73,15 @@ main{padding:14px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe
 .big.blk{background:var(--black);color:#fff;border-color:#444}
 .pill.soon{font-size:13px;font-weight:600;color:var(--muted)}
 .empty{background:var(--surface);border:2px dashed var(--line);border-radius:14px;padding:26px 18px;color:var(--muted);text-align:center;font-size:16px;line-height:1.4}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:10px;flex:none;background:#888;border:2px solid #000;box-shadow:0 0 0 1px #666;cursor:pointer}
+.dot.ok{background:#3CD13A;box-shadow:0 0 0 1px #3CD13A}.dot.pending{background:#FFB020;box-shadow:0 0 0 1px #FFB020}
+.dot.offline{background:#888}.dot.error{background:#FF4A55;box-shadow:0 0 0 1px #FF4A55}.dot.off{background:transparent;box-shadow:0 0 0 1px #888}
+.team{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.team .th2{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}
+.team .export{flex:none;height:52px;width:100%}
+.team .st{font-size:14px;color:var(--muted)}
+.team input{font:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);width:100%;min-width:0}
+.team .err{color:var(--nok);font-size:14px;margin:0;min-height:1em}
 .sect{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 2px 0}
 .ctl{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .ctl.s-ok{border-color:var(--ok);background:var(--ok-soft)}
@@ -129,7 +138,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
   <div class="brand">
     <button class="back" id="back" type="button">‹ Retour</button>
     <img alt="Eiffage Énergie Systèmes" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNzY0IDEwNzUiPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTIzNyA1OTBjLTEgMC0xLTE2LTEtMzVsMC0zNSAxNTQgMGwxNTMgMCAwIDM2bDAgMzUtMTUzIDBsLTE1MyAwIDAtMXpNNTkxIDM5M2wtMS0xNTctMTU2IDBsLTE1NyAwIDM1LTM2bDM1LTM1IDE1NyAwbDE1NyAwIDAgMTU4bDAgMTU4LTM1IDM0bC0zNSAzNSAwLTE1N3pNMjM2IDQzN2wwLTM1IDE1NCAwbDE1MyAwIDAgMzVsMCAzNS0xNTMgMGwtMTU0IDAgMC0zNXpNMjM2IDMxOWwwLTM1IDE1NC0xbDE1MyAwIDAgMzVsMCAzNi0xNTQgMGwtMTUzIDAgMC0zNXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMjc1IDgzOWMtNC0xLTktMy0xMi01bC01LTItNi02bC02LTYtMy02Yy0yLTMtNC04LTQtMTJsLTItNSAwLTEwbDAtMTAgMS01YzEtMyAzLTkgNS0xMmwzLTYgNi02bDYtNyA2LTJjMy0yIDktNCAxMi01bDYtMSAxNCAwbDEyIDEgNyAyYzMgMSA5IDQgMTIgNmw1IDMtNyA3bC03IDctNC0zYy0yLTItNi00LTktNWwtNS0xLTkgMGwtOSAwLTcgM2wtNiAzLTUgNmwtNCA1LTIgN2wtMiA2IDAgNmwwIDYgMSA2YzIgNiA0IDEwIDkgMTZsNCA0IDUgM2w1IDMgMTMtMWwxMyAwIDQtMmw2LTIgMC0xMmwwLTEyLTExIDBsLTExIDAgMC05bDAtOCAyMCAwbDIwIDAgMCAyN2wwIDI2LTYgM2MtMyAxLTkgMy0xMyA0bC03IDItMTMgMWwtMTMgMC03LTJ6TTE1NzEgODM5Yy03LTEtMTQtNS0xNy05bC0zLTMgNi03bDctNiA0IDNjMiAyIDUgNSA3IDVsNCAyIDYgMGw1IDAgNS0ybDQtMiAyLTNsMi0zIDAtM2MwLTUtMi04LTUtMTBsLTQtMy0xMS00Yy02LTItMTMtNS0xNS02bC00LTItNC00bC00LTUtMS00YzAtMi0xLTYtMS05bDAtNiAyLTVsMS00IDUtNmw2LTUgNi0ybDYtMiAxMC0xbDEwIDAgNiAxYzYgMiAxNSA3IDE1IDljMCAxLTMgNC02IDhsLTcgNi0yLTJsLTMtMy02LTJsLTUtMS01IDBjLTIgMS02IDItNyAzbC00IDItMSAzbC0yIDMgMCA0bDEgMyAyIDJjMiAzIDExIDcgMjAgMTBjMTEgMyAyMCA5IDI0IDE2bDEgMyAxIDhsMCA4LTIgNmwtMiA2LTQgNGMtNCA0LTEwIDgtMTggMTBsLTQgMS04IDBsLTggMC01LTJ6TTE3NjEgODM5Yy03LTEtMTQtNS0xOC05bC0zLTMgNy02bDctNyA0IDRjMiAyIDYgNCA4IDVsMyAxIDYgMGw2IDAgNC0ybDQtMiAyLTNsMi0zIDAtNGwwLTQtMy0zYy0zLTQtNy02LTE4LTljLTE1LTUtMjEtMTAtMjUtMTdsLTItNSAwLThsLTEtOCA0LTZsMy02IDUtM2w0LTQgNy0ybDYtMiA5IDBsOSAwIDYgMmw3IDIgNCAzbDQgMy03IDdsLTYgNy0yLTJjLTMtMy04LTUtMTItNWwtNC0xLTUgMWwtNCAwLTMgMmwtMyAzLTIgM2wtMSA0IDEgNGwxIDMgNSAzbDQgMyAxMCAzYzUgMiAxMiA0IDE1IDZsNSAzIDMgNGMyIDIgMyA2IDQgOGwxIDMgMCA4bC0xIDktMyA1bC0zIDYtNCAzYy0zIDItNyA0LTEwIDVsLTUgMi0xMCAxbC0xMCAwLTUtMnpNMjI3OCA4MzljLTctMS0xNC01LTE4LTlsLTItMyA3LTZsNy03IDMgNGMyIDEgNiA0IDggNGwzIDIgNiAwbDYgMCA0LTJjMi0xIDUtMyA2LTVsMi0yIDAtNWwwLTQtMy0zYy0zLTQtNy02LTE5LTEwbC0xMC0zLTQtM2wtNS0zLTMtNGwtMy00LTEtNWwtMS01IDAtNWwxLTUgMy02bDMtNSA1LTRsNS00IDYtMmw2LTIgOSAwbDkgMCA1IDFjNSAyIDggMyAxMyA3bDMgMi03IDdsLTYgNy0yLTJjLTItMS00LTMtNi00bC00LTEtNyAwbC03IDAtMyAyYy0yIDEtNCAzLTUgNGwtMSAyIDAgNGMwIDIgMCA1IDEgNmMxIDMgOCA2IDE4IDEwYzEwIDMgMTcgNiAyMSAxMGw0IDMgMiA0bDIgNSAwIDhsMCA4LTEgM2MtMSAyLTMgNS00IDhsLTMgNC01IDNsLTYgNC01IDFsLTYgMi04IDBsLTcgMC02LTJ6TTgyNyA3ODZsMC01MSAzNCAwbDM0IDAgMCA5bDAgOC0yNSAwbC0yNSAwIDAgMTJsMCAxMyAyNCAwbDI0IDAgMCA5bDAgOC0yNCAwbC0yNCAwIDAgMTRsMCAxNCAyNyAwbDI2IDAgMCA4bDAgOC0zNiAwbC0zNSAwIDAtNTJ6TTkyMyA3ODZsMC01MSAxMiAwbDEzIDAgMjQgMzhjMTMgMjAgMjUgMzcgMjUgMzhsMSAwIDAtMzhsMC0zOCA5IDBsOSAwIDAgNTFsMCA1Mi0xMiAwbC0xMiAwLTI0LTM5bC0yNi0zOSAwIDM5bDAgMzktMTAgMGwtOSAwIDAtNTJ6TTEwNDcgNzg2bDAtNTEgMzQgMGwzNCAwIDAgOWwwIDgtMjUgMGwtMjUgMCAwIDEybDAgMTMgMjMgMGwyNCAwIDAgOWwwIDgtMjQgMGwtMjMgMCAwIDE0bDAgMTQgMjcgMGwyNiAwIDAgOGwwIDgtMzYgMGwtMzUgMCAwLTUyek0xMTQzIDc4NmwwLTUxIDI0IDBsMjUgMSA1IDFjMiAxIDcgMyAxMCA1bDQgNCAzIDVsMyA1IDAgOGwwIDgtMiA2bC0zIDQtMyA0bC0zIDMtNiAyYy0zIDEtNiAzLTYgM2MxIDAgNiAxMCAxMyAyMmM3IDExIDEzIDIxIDEzIDIxYzAgMS01IDEtMTEgMWwtMTEgMC0xMS0yMWwtMTItMjEtNy0xbC03IDAgMCAyMWwwIDIyLTkgMGwtOSAwIDAtNTJ6TTEzNjIgNzg3bDAtNTEgMTAtMWw5IDAgMCA1MWwwIDUyLTEwIDBsLTkgMCAwLTUxek0xNDExIDc4NmwwLTUxIDM0IDBsMzQgMCAwIDlsMCA4LTI1IDBsLTI1IDAgMCAxMmwwIDEzIDI0IDBsMjMgMSAwIDhsMCA4LTIzIDBsLTI0IDAgMCAxNGwwIDE0IDI3IDBsMjYgMCAwIDhsMCA4LTM2IDBsLTM1IDAgMC01MnpNMTY3NCA4MTZsMC0yMi0xOS0yOWwtMjAtMjkgMTEtMWwxMSAwIDIgMWMwIDEgNiAxMCAxMyAyMWwxMSAxOSAxLTFjMCAwIDYtOSAxMy0yMGwxMi0yMCAxMSAwbDExIDAtMSAxYzAgMS05IDE1LTE5IDMwbC0xOSAyOSAwIDIxbDAgMjItOSAwbC05IDAgMC0yMnpNMTg2MCA3OTVsMC00My0xNiAwbC0xNiAwIDAtOGwwLTkgNDEgMGw0MSAwIDAgOWwwIDgtMTYgMGwtMTYgMCAwIDQzbDAgNDMtOSAwbC05IDAgMC00M3pNMTkzMCA3ODZsMC01MSAzNCAwbDM0IDAgMCA5bDAgOC0yNSAwbC0yNSAwIDAgMTJsMCAxMyAyNCAwbDI0IDEgMCA4bDAgOC0yNCAwbC0yNCAwIDAgMTRsMCAxNCAyNiAwbDI3IDAgMCA4bDAgOC0zNSAwbC0zNiAwIDAtNTJ6TTIwMjcgNzg2bDAtNTEgMTQgMGwxNCAwIDEzIDM1YzcgMjAgMTQgMzYgMTQgMzZjMCAxIDYtMTUgMTQtMzVsMTQtMzUgMTQtMWwxNCAwIDAgNTFsMCA1Mi05IDBsLTkgMCAwLTQybDAtNDItMTEgMzBjLTYgMTYtMTMgMzUtMTYgNDJsLTQgMTItNyAwbC02IDAtMTQtMzhjLTgtMjEtMTUtNDAtMTYtNDJsLTItNCAwIDQybDAgNDItOCAwbC05IDAgMC01MnpNMjE2OCA3ODdsMC01MSAzNS0xbDM0IDAgMCA4bDAgOS0yNSAwbC0yNSAwIDAgMTJsMCAxMyAyMyAwbDI0IDAgMCA5bDAgOC0yNCAwbC0yMyAwIDAgMTRsMCAxNCAyNyAwbDI2IDAgMCA4bDAgOC0zNiAwbC0zNiAwIDAtNTF6TTExOTEgNzc3YzEtMSAzLTMgNC00bDItMiAxLTVsMC01LTEtM2wtMi0zLTQtMmwtMy0xLTE0LTFsLTEzIDAgMCAxNGwwIDE0IDEzIDBsMTQtMSAzLTF6TTg1NCA3MjdjMCAwIDMtNSA3LTEwbDctMTAgOSAwbDEwIDAtMTAgMTBsLTkgMTEtNyAwYy00IDAtNyAwLTctMXpNMTk0NiA3MThsLTEwLTEwIDktMWM0IDAgOSAwIDEwIDBjMSAxIDE0IDE5IDE0IDIwYzAgMS0zIDEtNyAxbC03IDAtOS0xMHpNMjExNCA1OTRjLTQ3LTUtODMtMjQtMTAzLTU1bC02LTktNC0xMGMtNC0xMi02LTIwLTgtMzRsLTItMTAgMC0xNGwwLTE1IDEtMTFjMTAtNjkgNTMtMTIzIDExNi0xNDVjMjAtNyA0MC0xMSA2NC0xMmwxNCAwIDEzIDFjMjMgMiA0NSA4IDY0IDE3bDggMyAwIDJjLTEgMS0zIDgtNSAxNWMtMSA3LTQgMTUtNCAxN2wtMSAzLTUtM2MtMTUtMTEtNDAtMTktNjEtMjFsLTktMS0xMCAxYy0xMiAxLTIyIDQtMzMgOWwtOCA0LTggNmMtMjggMjEtNDcgNTktNTQgMTA0bC0xIDEwIDAgMTVsMCAxNCAxIDExYzEgNyAzIDE2IDUgMjFsMiA5IDQgOGw1IDEwIDUgNmw2IDYgNiA0bDUgMyA5IDNsOCAzIDEyIDFsMTIgMCA4LTFjNS0xIDgtMiA5LTJjMCAwIDMtMjMgNy01MWM0LTI4IDctNTEgOC01MWwwLTEgNDAgMGwzOSAwIDAgM2MwIDEtNCAyOC04IDU5bC05IDU3LTYgM2MtMTggNy00MyAxNC02NCAxN2wtMTIgMS0yMCAwbC0yMCAxLTEwLTF6TTgxNSA1OTBjMC0xIDQzLTMwNSA0My0zMDZsMS0xIDg5IDBjNDkgMCA4OSAwIDg5IDBjMCAxLTQgMzAtNSAzMmwwIDItNDkgMGwtNDkgMCAwIDJjLTEgMi0xNCA5NS0xNCA5NmwwIDEgNDYgMGw0NSAwIDAgMWMwIDEtMSA3LTIgMTVjLTEgNy0yIDEzLTIgMTNsMCAxLTQ2IDBsLTQ1IDAtOCA1M2MtNCAyOS03IDU0LTggNTVsMCAzIDQ5IDBsNDkgMCAwIDFjMCAyLTQgMzAtNCAzMmwtMSAxLTg5IDBjLTQ5IDAtODkgMC04OS0xek0xMDY0IDU4N2MxLTIgMTAtNzEgMjItMTUzYzEyLTgxIDIxLTE0OSAyMS0xNTBsMS0xIDM5IDBsNDAgMCAwIDJjMCAyLTQyIDI5OC00MyAzMDNsMCAzLTQwIDBsLTQwIDAgMC00ek0xMjI4IDU4OWMwLTIgNDEtMjk1IDQzLTMwM2wwLTMgODkgMGw4OSAwIDAgM2MwIDEtMSA4LTIgMTZjLTEgNy0yIDEzLTIgMTRsMCAxLTQ5IDBsLTUwIDAtNyA0OWwtNyA1MCA0NiAwbDQ2IDAtMSAxYzAgMSAwIDctMiAxNWwtMSAxNC00NiAwYy0yNSAwLTQ2IDAtNDYgMWMwIDItMjAgMTQzLTIxIDE0M2wwIDEtNDAgMGwtMzkgMCAwLTJ6TTE0NzIgNTkwYzAtMiA0MS0yOTQgNDMtMzAzbDAtNCA4OSAwYzQ5IDAgODkgMCA4OSAwYzAgMSAwIDgtMiAxN2MtMSA4LTIgMTYtMiAxNmwwIDEtNDkgMGwtNTAgMC02IDQ4Yy00IDI3LTcgNDktNyA1MGwwIDEgNDYgMGw0NSAwIDAgMmMtMSAxLTIgOC0zIDE1bC0xIDEzLTQ2IDBsLTQ2IDAgMCAxYzAgMS00IDMzLTEwIDcyYy02IDM5LTEwIDcxLTEwIDcxbDAgMS00MCAwbC00MCAwIDAtMXpNMTY1OCA1ODZjMi0yIDQxLTcyIDg3LTE1NGw4NS0xNDggMjctMWwyOCAwIDEgNWM1IDIyIDYzIDMwMSA2MyAzMDJsMCAxLTM4IDBsLTM3LTEtMTAtNDNjLTUtMjQtOS00Ni0xMC00OWwtMS01LTQ5IDBsLTQ5IDEtMjYgNDZjLTE1IDI1LTI3IDQ3LTI4IDQ4bC0yIDMtMjIgMGwtMjEgMCAyLTV6TTIzMDUgNTkxYzAtMiA0My0zMDYgNDMtMzA3bDEtMSA4OSAwbDg5IDAgMCAxYzAgMC0xIDgtMiAxNmwtMyAxNi00OSAxbC00OSAwIDAgMmMtMSAyLTE0IDk1LTE0IDk2bDAgMSA0NiAwbDQ1IDAgMCAxYzAgMS0xIDctMiAxNWMtMSA3LTIgMTMtMiAxM2wwIDEtNDYgMGwtNDUgMC04IDUzYy00IDI5LTcgNTQtOCA1NWwwIDMgNDkgMGw0OSAwIDAgMWMwIDMtNCAzMS01IDMybDAgMS04OSAwYy00OSAwLTg5IDAtODkgMHpNMTg0NiA0NjJjMC0yLTIwLTkzLTIwLTkzYzAgMC0xMiAyMC0yNiA0NWMtMTQgMjQtMjYgNDYtMjcgNDdsLTEgMiAzNyAwbDM3IDAgMC0xeiIvPjwvc3ZnPg==">
-    <h1 id="ttl">CMP</h1>
+    <h1 id="ttl">CMP</h1><span class="dot off" id="sync" role="status" aria-label="Synchronisation"></span>
   </div>
   <div class="sum" id="sum"></div>
 </header>
@@ -138,6 +147,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 <input type="file" id="phfile" accept="image/*" capture="environment" hidden>
 <div class="toast" id="toast" hidden></div>
 
+<script src="supabase.min.js"></script>
 <script>
 const R4DATA=[{"f":"LAC","e":[{"r":"C-N4-4305-LAC-401","c":["Alim 230 V","Alim 24 V","ETOR BOA","Thermostat"]},{"r":"C-N4-4312-LAC-402","c":["Alim 230 V","Alim 24 V","ETOR BOA","Thermostat"]},{"r":"C-N4-4317-LAC-403","c":["Alim 230 V","Alim 24 V","ETOR BOA","Thermostat"]}]},{"f":"FAC","e":[{"r":"C-N4-4305-FAC-401.1","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.2","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.3","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.4","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.5","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.1","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.2","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.3","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.4","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.5","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.6","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]}]},{"f":"HFC","e":[{"r":"C-N4-H-002","c":["Alim registre","Alim variateur","Alim extracteur","Odm Variateur sur FdC registre","Inter"]},{"r":"C-N4-H001","c":["Alim registre","Alim variateur","Alim extracteur","Odm Variateur sur FdC registre","Inter"]}]},{"f":"VC","e":[{"r":"C-N4-K7-01","c":["Alim 230 V"]},{"r":"C-N4-K7-02","c":["Alim 230 V"]},{"r":"C-N4-K7-03","c":["Alim 230 V"]},{"r":"C-N4-K7-04","c":["Alim 230 V"]},{"r":"Batterie 401","c":["Alim 230 V"]},{"r":"Batterie 402","c":["Alim 230 V"]}]},{"f":"CC100","e":[{"r":"CC100 (repère à confirmer)","c":["Alim CC100","Alim variateur","Alim Sonde P","Alim extracteur"]}]},{"f":"AV","e":[{"r":"C-N4-A-001","c":["Alim extracteur"]},{"r":"C-N4-A-002","c":["Alim extracteur"]}]},{"f":"VMC","e":[{"r":"VMC (repère à confirmer)","c":["Défaut VMC"]}]},{"f":"BECS","e":[{"r":"BEC-C-N4-001","c":["Alim"]},{"r":"BEC-C-N4-002","c":["Alim"]},{"r":"BEC-C-N4-003","c":["Alim"]},{"r":"BEC-C-N4-004","c":["Alim"]},{"r":"BEC-C-N4-005","c":["Alim"]},{"r":"BEC-C-N4-006","c":["Alim"]}]},{"f":"BOA","e":[{"r":"C-N4-4305-RMO-401.6","c":["Alim","Inter"]},{"r":"C-N4-4312-RMO-402.8","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.1","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.2","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.3","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.4","c":["Alim","Inter"]}]}];
 const LS="autocontroles-r4";
@@ -195,7 +205,7 @@ function renderHome(){
   $("view").innerHTML=`<div class="hero"><img src="cmp.jpg" alt="Chantier CMP"><div class="cap"><small>Chantier</small><b>AUTO-CONTRÔLES CMP</b></div></div>`
     +tile("elec",es.t?`${es.o+es.n}/${es.t} contrôles réalisés${es.n?` · ${es.n} NOK`:""}`:"Tests électriques")
     +tile("auto","Liste à venir")
-    +`<div class="sect">Données de cet appareil</div><div class="exp"><button class="ghost" type="button" id="bksave">Sauvegarder (fichier)</button><button class="ghost" type="button" id="bkload">Charger une sauvegarde</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p class="hint">Pour copier vos données sur un autre appareil : sauvegardez ici, puis chargez le fichier là-bas.</p>`}
+    +`<div class="sect">Équipe</div>${teamBlock()}<div class="sect">Données de cet appareil</div><div class="exp"><button class="ghost" type="button" id="bksave">Sauvegarder (fichier)</button><button class="ghost" type="button" id="bkload">Charger une sauvegarde</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p class="hint">Pour copier vos données sur un autre appareil : sauvegardez ici, puis chargez le fichier là-bas.</p>`}
 function renderBats(r){
   $("ttl").textContent=TYPES[r.t];
   $("view").innerHTML=Object.keys(BATS).map(b=>{
@@ -229,7 +239,7 @@ function renderLevel(r){
         <span class="${pillClass(s)}">${s.o+s.n}/${s.t}</span>
         <span class="sub">${F.e.length} équipement${F.e.length>1?"s":""}${s.n?` · ${s.n} NOK`:""}</span>${miniBar(s)}</button>`}).join("")
       +`<div class="exp"><button class="export" type="button" id="xpdf">Exporter en PDF</button><button class="export" type="button" id="xls">Exporter en Excel</button></div><p class="hint">Récap complet à l'instant T : OK, NOK, à faire et commentaires.</p>`
-      +`<div class="tools"><button class="ghost${armed?" warn":""}" type="button" id="reset">${armed?"Confirmer : effacer ce niveau":"Remettre ce niveau à zéro"}</button></div>`;
+      +`<div class="tools"><button class="ghost${armed?" warn":""}" type="button" id="reset">${armed?"Confirmer : effacer ce niveau"+(sbUser?" pour toute l'équipe":""):"Remettre ce niveau à zéro"}</button></div>`;
   }else if(r.e===undefined){
     const F=DATA[r.f]; $("ttl").textContent=F.f;
     v.innerHTML=F.e.map((E,e)=>{const s=stat(keysEq(r.f,e)),nc=keysEq(r.f,e).filter(k=>S["c_"+k]).length;
@@ -256,14 +266,14 @@ function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout
 function persist(patch){
   Object.assign(S,patch);
   for(const k in S) if(S[k]==="") delete S[k];
-  if(!doc){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}return}
+  if(!doc){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}track(patch);return}
   pending++;
   const body={};for(const k in patch)body[k]=patch[k];
   chain=chain.then(()=>exists?doc.update(body):doc.set(body)).then(()=>{exists=true}).catch(()=>toast("Enregistrement impossible")).then(()=>{pending--});
 }
 
 document.addEventListener("click",ev=>{
-  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#done,#reset,#xpdf,#xls,#bksave,#bkload,[data-pa],[data-pv]"); if(!t)return;
+  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#done,#reset,#xpdf,#xls,#bksave,#bkload,#login,#logout,#sync,[data-pa],[data-pv]"); if(!t)return;
   const ta=$("cmt");
   if(editing&&ta&&!(t.dataset.cs||t.dataset.cd||t.dataset.cx)){persist({["c_"+editing]:ta.value.trim()});editing=null}
   if(t.dataset.ce){editing=t.dataset.ce;render();const a=$("cmt");if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}return}
@@ -273,6 +283,9 @@ document.addEventListener("click",ev=>{
   if(t.dataset.go){go(t.dataset.go);return}
   if(t.dataset.pa){phTarget=t.dataset.pa;$("phfile").click();return}
   if(t.dataset.pv){pvOpen(t.dataset.pv);return}
+  if(t.id==="login"){doLogin();return}
+  if(t.id==="logout"){doLogout();return}
+  if(t.id==="sync"){toast(syncLabel());return}
   if(t.id==="xpdf"){exportFile("pdf");return}
   if(t.id==="bksave"){saveBackup();return}
   if(t.id==="bkload"){$("bkfile").click();return}
@@ -309,12 +322,14 @@ function phShrink(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL
 async function phAdd(file,k){
   if(!phdb){toast("Photos indisponibles sur ce navigateur");return}
   try{const r=await phShrink(file),rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),k,ts:Date.now(),w:r.w,h:r.h,blob:r.blob};
-    await phReq(phStore("readwrite").put(rec));PH.push(rec);render();toast("Photo ajoutée")}
+    await phReq(phStore("readwrite").put(rec));PH.push(rec);phTrackAdd(rec.id);render();toast("Photo ajoutée")}
   catch(e){toast("Photo impossible")}}
 async function phDel(id){
+  phTrackDel([id]);
   try{await phReq(phStore("readwrite").delete(id))}catch(e){}
   PH=PH.filter(x=>x.id!==id);if(PURL[id]){URL.revokeObjectURL(PURL[id]);delete PURL[id]}render()}
 async function phDelKeys(set){
+  phTrackDel(PH.filter(y=>set.has(y.k)).map(y=>y.id));
   for(const x of PH.filter(y=>set.has(y.k))){try{await phReq(phStore("readwrite").delete(x.id))}catch(e){}if(PURL[x.id]){URL.revokeObjectURL(PURL[x.id]);delete PURL[x.id]}}
   PH=PH.filter(x=>!set.has(x.k));render()}
 async function phClear(){try{await phReq(phStore("readwrite").clear())}catch(e){}
@@ -331,6 +346,139 @@ document.addEventListener("change",ev=>{if(ev.target.id==="phfile"){const f=ev.t
 async function photoData(){const m={};for(const x of PH){const bytes=new Uint8Array(await x.blob.arrayBuffer());(m[x.k]=m[x.k]||[]).push({bytes,w:x.w,h:x.h})}return m}
 const toBin=u=>{let o="";for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return o};
 const blobB64=b=>new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(b)});
+
+/* ---------- synchronisation équipe (Supabase) ---------- */
+const SB_URL="https://vykywdumctjqmhiicekf.supabase.co",SB_KEY="sb_publishable_3v_dniFC5GrWjZD5Ulh0wQ_lNltVonf";
+const OBX="autocontroles-r4-outbox",PHQ="autocontroles-r4-phq",SYN="autocontroles-r4-synced";
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let sb=null,sbUser=null,sbOn=false,syncErr=false,flushing=false,pulling=false,rtCh=null,rtOK=false,ft=null,rdT=null;
+let outbox=lsGet(OBX,{}),phq=lsGet(PHQ,{up:[],del:[]});
+const trackOn=()=>{try{return !!localStorage.getItem(SYN)}catch(e){return false}};
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const pendingN=()=>Object.keys(outbox).length+phq.up.length+phq.del.length;
+function syncKind(){return !sb||!sbUser?"off":!navigator.onLine?"offline":syncErr?"error":pendingN()?"pending":"ok"}
+function syncLabel(){const k=syncKind(),n=pendingN();
+  return k==="ok"?"✓ Synchronisé avec l'équipe":k==="pending"?"⟳ "+n+" modification(s) à envoyer":k==="offline"?"Hors ligne"+(n?" · "+n+" en attente":""):k==="error"?"Erreur de synchronisation, nouvel essai automatique":"Non connecté : données seulement sur cet appareil"}
+function updateSyncUI(){const d=$("sync");if(d){d.className="dot "+syncKind();d.title=syncLabel()}const e=$("teamstat");if(e)e.textContent=syncLabel()}
+function teamBlock(){
+  if(!sb)return `<div class="team"><div class="st">Synchronisation indisponible (bibliothèque non chargée).</div></div>`;
+  if(sbUser)return `<div class="team"><div class="th2"><b>Connecté</b><button class="ghost" type="button" id="logout" style="flex:none;padding:0 14px;height:40px">Se déconnecter</button></div><div class="st" id="teamstat">${esc(syncLabel())}</div></div>`;
+  return `<div class="team"><div class="st">Connectez-vous avec le compte de l'équipe pour partager les contrôles en direct.</div>
+    <input type="email" id="lgmail" autocomplete="username" autocapitalize="none" placeholder="E-mail de l'équipe"><input type="password" id="lgpass" autocomplete="current-password" placeholder="Mot de passe">
+    <button class="export" type="button" id="login">Se connecter</button><p class="err" id="lgerr"></p></div>`}
+async function doLogin(){
+  const m=($("lgmail")||{}).value,pw=($("lgpass")||{}).value,er=$("lgerr");
+  if(!m||!pw){if(er)er.textContent="Saisissez l'e-mail et le mot de passe.";return}
+  if(!navigator.onLine){if(er)er.textContent="Pas de réseau : la première connexion nécessite internet.";return}
+  if(er)er.textContent="Connexion…";
+  try{const r=await sb.auth.signInWithPassword({email:m.trim(),password:pw});
+    if(r.error){if(er)er.textContent=/invalid/i.test(r.error.message||"")?"E-mail ou mot de passe incorrect.":"Connexion impossible : "+(r.error.message||"erreur");return}
+    toast("Connecté")}
+  catch(e){if(er)er.textContent="Connexion impossible (réseau)."}}
+async function doLogout(){try{await sb.auth.signOut()}catch(e){}}
+function track(patch){
+  if(!trackOn())return;
+  for(const k in patch)outbox[k]=patch[k]||"";
+  lsSet(OBX,outbox);updateSyncUI();scheduleFlush()}
+function scheduleFlush(){clearTimeout(ft);ft=setTimeout(()=>{flush()},600)}
+function requestRender(){
+  const a=document.activeElement;
+  if(editing||!$("pv").hidden||(a&&/INPUT|TEXTAREA/.test(a.tagName))){return}
+  clearTimeout(rdT);rdT=setTimeout(render,120)}
+async function fetchAll(table,cols){const out=[];
+  for(let from=0;;from+=1000){const r=await sb.from(table).select(cols).range(from,from+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)break}
+  return out}
+function phTrackAdd(id){if(!trackOn())return;phq.up.push(id);lsSet(PHQ,phq);updateSyncUI();scheduleFlush()}
+function phTrackDel(ids){if(!trackOn())return;
+  ids.forEach(id=>{const x=PH.find(y=>y.id===id);phq.up=phq.up.filter(i=>i!==id);if(x&&x.synced&&!phq.del.includes(id))phq.del.push(id)});
+  lsSet(PHQ,phq);updateSyncUI();scheduleFlush()}
+async function pullAll(){
+  if(!sbOn||pulling)return;pulling=true;
+  try{
+    const rows=await fetchAll("checks","k,v"),first=!trackOn(),remote={};
+    rows.forEach(r=>remote[r.k]=r.v||"");
+    if(first&&rows.length&&(Object.keys(S).length||PH.length)){
+      if(!confirm("Cet appareil contient déjà des contrôles.\nOK : les ajouter à ceux de l'équipe (en cas de différence, la version de l'équipe est conservée).\nAnnuler : ne garder que les données de l'équipe."))
+        {S={};saveLocal();await phClear()}}
+    let changed=false;
+    for(const k in remote){if(k in outbox)continue;const v=remote[k];
+      if((S[k]||"")!==v){if(v==="")delete S[k];else S[k]=v;changed=true}}
+    for(const k in S){if(!(k in remote)&&!(k in outbox))outbox[k]=S[k]}
+    try{localStorage.setItem(SYN,"1")}catch(e){}
+    lsSet(OBX,outbox);if(changed){saveLocal();requestRender()}
+    await pullPhotos();syncErr=false}
+  catch(e){syncErr=true}
+  finally{pulling=false;updateSyncUI()}}
+async function pullPhotos(){
+  if(!phdb)return;
+  const rows=await fetchAll("photos","id,k,ts,w,h,path"),rid=new Set(rows.map(r=>r.id));let changed=false;
+  for(const x of [...PH]){if(x.synced&&!rid.has(x.id)&&!phq.up.includes(x.id)){await localPhotoDel(x.id);changed=true}}
+  for(const x of PH){if(!x.synced&&!phq.up.includes(x.id))phq.up.push(x.id)}
+  const have=new Set(PH.map(x=>x.id));
+  for(const r of rows){if(have.has(r.id)||phq.del.includes(r.id))continue;if(await remoteAddPhoto(r))changed=true}
+  lsSet(PHQ,phq);if(changed){PH.sort((a,b)=>a.ts-b.ts);requestRender()}}
+async function localPhotoDel(id){
+  try{await phReq(phStore("readwrite").delete(id))}catch(e){}
+  PH=PH.filter(x=>x.id!==id);if(PURL[id]){URL.revokeObjectURL(PURL[id]);delete PURL[id]}}
+async function remoteAddPhoto(r){
+  if(!phdb||PH.some(x=>x.id===r.id))return false;
+  const d=await sb.storage.from("photos").download(r.path);if(d.error||!d.data)return false;
+  const rec={id:r.id,k:r.k,ts:r.ts,w:r.w,h:r.h,blob:d.data,synced:true};
+  try{await phReq(phStore("readwrite").put(rec))}catch(e){}
+  PH.push(rec);PH.sort((a,b)=>a.ts-b.ts);return true}
+async function flush(){
+  if(!sbOn||flushing||!navigator.onLine)return;flushing=true;
+  try{
+    const ks=Object.keys(outbox);
+    for(let i=0;i<ks.length;i+=200){const chunk=ks.slice(i,i+200),vals=chunk.map(k=>[k,outbox[k]]),now=new Date().toISOString();
+      const r=await sb.from("checks").upsert(vals.map(([k,v])=>({k,v,updated_at:now})),{onConflict:"k"});
+      if(r.error)throw r.error;
+      vals.forEach(([k,v])=>{if(outbox[k]===v)delete outbox[k]});lsSet(OBX,outbox)}
+    for(const id of [...phq.up]){const x=PH.find(y=>y.id===id);
+      if(!x){phq.up=phq.up.filter(i=>i!==id);continue}
+      let r=await sb.storage.from("photos").upload(id+".jpg",x.blob,{contentType:"image/jpeg",upsert:true});if(r.error)throw r.error;
+      r=await sb.from("photos").upsert({id,k:x.k,ts:x.ts,w:x.w,h:x.h,path:id+".jpg"},{onConflict:"id"});if(r.error)throw r.error;
+      phq.up=phq.up.filter(i=>i!==id);x.synced=true;try{await phReq(phStore("readwrite").put(x))}catch(e){}lsSet(PHQ,phq)}
+    for(const id of [...phq.del]){
+      await sb.storage.from("photos").remove([id+".jpg"]);
+      const r=await sb.from("photos").delete().eq("id",id);if(r.error)throw r.error;
+      phq.del=phq.del.filter(i=>i!==id);lsSet(PHQ,phq)}
+    syncErr=false}
+  catch(e){syncErr=true}
+  finally{flushing=false;lsSet(OBX,outbox);lsSet(PHQ,phq);updateSyncUI()}}
+function applyRemote(k,v){
+  if(k in outbox||(S[k]||"")===v)return;
+  if(v==="")delete S[k];else S[k]=v;saveLocal();requestRender()}
+function subscribeRT(){
+  if(rtCh||!sb)return;
+  rtCh=sb.channel("cmp-sync")
+    .on("postgres_changes",{event:"*",schema:"public",table:"checks"},p=>{const r=p.new;if(r&&r.k)applyRemote(r.k,r.v||"")})
+    .on("postgres_changes",{event:"*",schema:"public",table:"photos"},async p=>{
+      if(p.eventType==="DELETE"){const id=p.old&&p.old.id;if(id&&!phq.up.includes(id)){await localPhotoDel(id);requestRender()}}
+      else if(p.new&&p.new.id&&!phq.del.includes(p.new.id)){if(await remoteAddPhoto(p.new))requestRender()}})
+    .subscribe(st=>{rtOK=st==="SUBSCRIBED";updateSyncUI()})}
+function dropRT(){if(rtCh){try{sb.removeChannel(rtCh)}catch(e){}rtCh=null}}
+async function startSync(){
+  if(sbOn)return;sbOn=true;updateSyncUI();
+  await pullAll();await flush();subscribeRT();updateSyncUI()}
+function stopSync(){sbOn=false;dropRT();updateSyncUI()}
+async function resync(){if(!sbOn)return;await pullAll();await flush()}
+function syncInit(){
+  updateSyncUI();
+  if(!window.supabase||!window.supabase.createClient)return;
+  try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){sb=null;return}
+  sb.auth.onAuthStateChange((ev,ses)=>{
+    const was=!!sbUser;sbUser=ses?ses.user:null;
+    setTimeout(()=>{
+      if(sbUser&&!sbOn)startSync();else if(!sbUser&&sbOn)stopSync();
+      updateSyncUI();const r=route();if(r.t===undefined&&(!!sbUser!==was||ev==="SIGNED_OUT"))render()},0)});
+  window.addEventListener("online",()=>{updateSyncUI();resync()});
+  window.addEventListener("offline",updateSyncUI);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&sbOn){dropRT();subscribeRT();resync()}});
+  setInterval(()=>{if(sbOn&&(pendingN()||syncErr))flush()},30000);
+  document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="lgpass")doLogin()});
+  render()}
 /* ---------- export PDF / Excel ---------- */
 function nowInfo(){const d=new Date(),p=n=>String(n).padStart(2,"0");
   return{stamp:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`,
@@ -490,9 +638,9 @@ function loadBackup(file){
   fr.onload=async()=>{try{const d=JSON.parse(fr.result);
       if(!d||d.app!=="autocontroles-r4"||typeof d.S!=="object"||!d.S)throw 0;
       const nb=Object.keys(d.S).filter(k=>d.S[k]&&k.indexOf("c_")!==0).length;
-      if(!confirm("Charger la sauvegarde du "+(d.date||"?")+" ("+nb+" contrôles renseignés"+(d.P&&d.P.length?", "+d.P.length+" photo(s)":"")+") ?\nCela remplace les données actuelles de cet appareil."))return;
+      if(!confirm("Charger la sauvegarde du "+(d.date||"?")+" ("+nb+" contrôles renseignés"+(d.P&&d.P.length?", "+d.P.length+" photo(s)":"")+") ?\nCela remplace les données actuelles de cet appareil"+(sbUser?" et celles de toute l'équipe":"")+"."))return;
       const p={};Object.keys(S).forEach(k=>p[k]="");Object.keys(d.S).forEach(k=>p[k]=d.S[k]);
-      if(Array.isArray(d.P)){await phClear();
+      if(Array.isArray(d.P)){phTrackDel(PH.map(x=>x.id));await phClear();
         for(const x of d.P){const blob=await (await fetch(x.d)).blob(),rec={id:x.id,k:x.k,ts:x.ts,w:x.w,h:x.h,blob};
           try{await phReq(phStore("readwrite").put(rec))}catch(e){}PH.push(rec)}
         PH.sort((a,b)=>a.ts-b.ts)}
@@ -503,7 +651,7 @@ document.addEventListener("change",ev=>{if(ev.target.id==="bkfile"){const f=ev.t
 window.addEventListener("hashchange",()=>{pvClose();const ta=$("cmt");if(editing&&ta){persist({["c_"+editing]:ta.value.trim()})}editing=null;window.scrollTo(0,0);render()});
 
 try{const raw=localStorage.getItem(LS);if(raw)S=JSON.parse(raw)||{}}catch(e){}
-render();phInit();
+render();phInit().then(syncInit);
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
