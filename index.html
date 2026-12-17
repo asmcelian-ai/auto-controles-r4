@@ -274,7 +274,7 @@ function persist(patch){
 }
 
 document.addEventListener("click",ev=>{
-  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#done,#reset,#xpdf,#xls,#bksave,#bkload,#login,#logout,#sync,[data-pa],[data-pv]"); if(!t)return;
+  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#done,#reset,#xpdf,#xls,#bksave,#bkload,#login,#logout,#syncnow,#sync,[data-pa],[data-pv]"); if(!t)return;
   const ta=$("cmt");
   if(editing&&ta&&!(t.dataset.cs||t.dataset.cd||t.dataset.cx)){persist({["c_"+editing]:ta.value.trim()});editing=null}
   if(t.dataset.ce){editing=t.dataset.ce;render();const a=$("cmt");if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}return}
@@ -286,6 +286,7 @@ document.addEventListener("click",ev=>{
   if(t.dataset.pv){pvOpen(t.dataset.pv);return}
   if(t.id==="login"){doLogin();return}
   if(t.id==="logout"){doLogout();return}
+  if(t.id==="syncnow"){toast("Synchronisation…");syncNow();return}
   if(t.id==="sync"){toast(syncLabel());return}
   if(t.id==="xpdf"){exportFile("pdf");return}
   if(t.id==="bksave"){saveBackup();return}
@@ -353,22 +354,25 @@ const SB_URL="https://vykywdumctjqmhiicekf.supabase.co",SB_KEY="sb_publishable_3
 const OBX="autocontroles-r4-outbox",PHQ="autocontroles-r4-phq",SYN="autocontroles-r4-synced";
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let sb=null,sbUser=null,sbOn=false,syncErr=false,flushing=false,pulling=false,rtCh=null,rtOK=false,ft=null,rdT=null;
+let errPull="",errPush="",errPoll="",lastPoll="1970-01-01T00:00:00.000Z",lastOk=0,sb=null,sbUser=null,sbOn=false,flushing=false,pulling=false,rtCh=null,rtOK=false,ft=null,rdT=null;
 let outbox=lsGet(OBX,{}),phq=lsGet(PHQ,{up:[],del:[]});
+const curErr=()=>errPull||errPush||errPoll;
 const trackOn=()=>{try{return !!localStorage.getItem(SYN)}catch(e){return false}};
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const pendingN=()=>Object.keys(outbox).length+phq.up.length+phq.del.length;
-function syncKind(){return !sb||!sbUser?"off":!navigator.onLine?"offline":syncErr?"error":pendingN()?"pending":"ok"}
+function syncKind(){return !sb||!sbUser?"off":!navigator.onLine?"offline":curErr()?"error":pendingN()?"pending":"ok"}
 function syncLabel(){const k=syncKind(),n=pendingN();
   return k==="ok"?"✓ Synchronisé avec l'équipe":k==="pending"?"⟳ "+n+" modification(s) à envoyer":k==="offline"?"Hors ligne"+(n?" · "+n+" en attente":""):k==="error"?"Erreur de synchronisation, nouvel essai automatique":"Non connecté : données seulement sur cet appareil"}
-function updateSyncUI(){const d=$("sync");if(d){d.className="dot "+syncKind();d.title=syncLabel()}const e=$("teamstat");if(e)e.textContent=syncLabel()}
+const errTxt=e=>{try{return (e&&(e.message||e.error_description||e.details||e.hint))||JSON.stringify(e)||String(e)}catch(x){return "erreur"}};
+function updateSyncUI(){const d=$("sync");if(d){d.className="dot "+syncKind();d.title=syncLabel()}const e=$("teamstat");if(e)e.textContent=syncLabel();
+  const x=$("teamerr");if(x)x.textContent=curErr()?"Détail : "+curErr():(lastOk?"Dernière synchro : "+new Date(lastOk).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"")}
 const LGF="autocontroles-r4-logged";
 function isLogged(){try{const v=localStorage.getItem(LGF);return v==="1"||(v===null&&!!localStorage.getItem(SYN))}catch(e){return true}}
 function loginForm(){return `<input type="email" id="lgmail" autocomplete="username" autocapitalize="none" placeholder="E-mail de l'équipe"><input type="password" id="lgpass" autocomplete="current-password" placeholder="Mot de passe">
     <button class="export" type="button" id="login">Se connecter</button><p class="err" id="lgerr"></p>`}
 function teamBlock(){
   if(!sb)return `<div class="team"><div class="st">Synchronisation indisponible (bibliothèque non chargée).</div></div>`;
-  if(sbUser)return `<div class="team"><div class="th2"><b>Connecté</b><button class="ghost" type="button" id="logout" style="flex:none;padding:0 14px;height:40px">Se déconnecter</button></div><div class="st" id="teamstat">${esc(syncLabel())}</div></div>`;
+  if(sbUser)return `<div class="team"><div class="th2"><b>Connecté</b><button class="ghost" type="button" id="logout" style="flex:none;padding:0 14px;height:40px">Se déconnecter</button></div><div class="st" id="teamstat">${esc(syncLabel())}</div><div class="st" id="teamerr"></div><button class="ghost" type="button" id="syncnow">Synchroniser maintenant</button></div>`;
   return `<div class="team"><div class="st">Session expirée ou hors ligne : vos saisies sont gardées sur cet appareil et seront envoyées dès la reconnexion. Reconnectez-vous avec le compte de l'équipe.</div>${loginForm()}</div>`}
 function renderGate(){
   $("top").classList.remove("nav");$("sum").innerHTML="";$("ttl").textContent="CMP";
@@ -404,8 +408,8 @@ function phTrackDel(ids){if(!trackOn())return;
 async function pullAll(){
   if(!sbOn||pulling)return;pulling=true;
   try{
-    const rows=await fetchAll("checks","k,v"),first=!trackOn(),remote={};
-    rows.forEach(r=>remote[r.k]=r.v||"");
+    const rows=await fetchAll("checks","k,v,updated_at"),first=!trackOn(),remote={};
+    rows.forEach(r=>{remote[r.k]=r.v||"";if(r.updated_at&&r.updated_at>lastPoll)lastPoll=r.updated_at});
     if(first&&rows.length&&(Object.keys(S).length||PH.length)){
       if(!confirm("Cet appareil contient déjà des contrôles.\nOK : les ajouter à ceux de l'équipe (en cas de différence, la version de l'équipe est conservée).\nAnnuler : ne garder que les données de l'équipe."))
         {S={};saveLocal();await phClear()}}
@@ -415,8 +419,8 @@ async function pullAll(){
     for(const k in S){if(!(k in remote)&&!(k in outbox))outbox[k]=S[k]}
     try{localStorage.setItem(SYN,"1")}catch(e){}
     lsSet(OBX,outbox);if(changed){saveLocal();requestRender()}
-    await pullPhotos();syncErr=false}
-  catch(e){syncErr=true}
+    await pullPhotos();errPull="";lastOk=Date.now()}
+  catch(e){errPull="lecture : "+errTxt(e)}
   finally{pulling=false;updateSyncUI()}}
 async function pullPhotos(){
   if(!phdb)return;
@@ -452,8 +456,8 @@ async function flush(){
       await sb.storage.from("photos").remove([id+".jpg"]);
       const r=await sb.from("photos").delete().eq("id",id);if(r.error)throw r.error;
       phq.del=phq.del.filter(i=>i!==id);lsSet(PHQ,phq)}
-    syncErr=false}
-  catch(e){syncErr=true}
+    errPush="";lastOk=Date.now()}
+  catch(e){errPush="envoi : "+errTxt(e)}
   finally{flushing=false;lsSet(OBX,outbox);lsSet(PHQ,phq);updateSyncUI()}}
 function applyRemote(k,v){
   if(k in outbox||(S[k]||"")===v)return;
@@ -467,6 +471,29 @@ function subscribeRT(){
       else if(p.new&&p.new.id&&!phq.del.includes(p.new.id)){if(await remoteAddPhoto(p.new))requestRender()}})
     .subscribe(st=>{rtOK=st==="SUBSCRIBED";updateSyncUI()})}
 function dropRT(){if(rtCh){try{sb.removeChannel(rtCh)}catch(e){}rtCh=null}}
+async function pollNow(){
+  if(!sbOn||pulling||flushing)return;
+  const since=new Date(Date.parse(lastPoll)-120000).toISOString();
+  const r=await sb.from("checks").select("k,v,updated_at").gt("updated_at",since).range(0,999);
+  if(r.error)throw r.error;
+  r.data.forEach(x=>{if(x.updated_at&&x.updated_at>lastPoll)lastPoll=x.updated_at;applyRemote(x.k,x.v||"")});
+  const ts=PH.reduce((m,x)=>Math.max(m,x.ts||0),0),pr=await sb.from("photos").select("id,k,ts,w,h,path").gt("ts",ts-300000).range(0,999);
+  if(pr.error)throw pr.error;
+  let ch=false;for(const x of pr.data){if(!phq.del.includes(x.id)&&await remoteAddPhoto(x))ch=true}
+  if(ch)requestRender();
+  errPoll="";lastOk=Date.now();updateSyncUI()}
+async function syncNow(){
+  if(!sbOn){updateSyncUI();return}
+  await pullAll();await flush();updateSyncUI();toast(curErr()?"Échec : "+curErr():"Synchronisé")}
+async function tick(){
+  if(!sbOn)return;
+  try{
+    if(!trackOn()||errPull||errPush){await pullAll();await flush();return}
+    if(pendingN())await flush();
+    await pollNow();
+    if(Date.now()-lastFull>300000){lastFull=Date.now();await pullAll()}}
+  catch(e){errPoll="sondage : "+errTxt(e);updateSyncUI()}}
+let lastFull=Date.now();
 async function startSync(){
   if(sbOn)return;sbOn=true;updateSyncUI();
   await pullAll();await flush();subscribeRT();updateSyncUI()}
@@ -484,7 +511,7 @@ function syncInit(){
   window.addEventListener("online",()=>{updateSyncUI();resync()});
   window.addEventListener("offline",updateSyncUI);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&sbOn){dropRT();subscribeRT();resync()}});
-  setInterval(()=>{if(sbOn&&(pendingN()||syncErr))flush()},30000);
+  setInterval(()=>{if(document.visibilityState==='visible')tick()},20000);
   document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="lgpass")doLogin()});
   render()}
 /* ---------- export PDF / Excel ---------- */
