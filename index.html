@@ -84,6 +84,8 @@ main{padding:14px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe
 .cmsave{background:var(--fg);color:var(--bg)}
 .cmdel{background:var(--bg);color:var(--muted)}
 .tools{display:flex;gap:10px;margin-top:8px}
+.exp{display:flex;gap:10px;margin-top:8px}.export{flex:1;appearance:none;border:0;background:var(--fg);color:var(--bg);font:inherit;font-weight:700;font-size:16px;height:56px;border-radius:12px;cursor:pointer}
+.hint{font-size:13px;color:var(--muted);margin:6px 2px 0}
 .ghost{appearance:none;flex:1;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:14px;height:46px;border-radius:10px;cursor:pointer}
 .ghost.warn{border-color:var(--nok);color:var(--nok)}
 .hint{font-size:13px;color:var(--muted);padding:0 4px}
@@ -144,6 +146,7 @@ function render(){
       return `<button class="item" type="button" data-go="f${f}"><span class="nm">${esc(F.f)}</span>
         <span class="${pillClass(s)}">${s.o+s.n}/${s.t}</span>
         <span class="sub">${F.e.length} équipement${F.e.length>1?"s":""}${s.n?` · ${s.n} NOK`:""}</span>${miniBar(s)}</button>`}).join("")
+      +`<div class="exp"><button class="export" type="button" id="xpdf">Exporter en PDF</button><button class="export" type="button" id="xls">Exporter en Excel</button></div><p class="hint">Récap complet à l'instant T : OK, NOK, à faire et commentaires.</p>`
       +`<div class="tools"><button class="ghost" type="button" id="copy">Copier NOK et commentaires</button>
         <button class="ghost${armed?" warn":""}" type="button" id="reset">${armed?"Confirmer : tout effacer":"Tout remettre à zéro"}</button></div>`;
   }else if(r.e===undefined){
@@ -178,7 +181,7 @@ function persist(patch){
 }
 
 document.addEventListener("click",ev=>{
-  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#copy,#reset"); if(!t)return;
+  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#copy,#reset,#xpdf,#xls"); if(!t)return;
   const ta=$("cmt");
   if(editing&&ta&&!(t.dataset.cs||t.dataset.cd||t.dataset.cx)){persist({["c_"+editing]:ta.value.trim()});editing=null}
   if(t.dataset.ce){editing=t.dataset.ce;render();const a=$("cmt");if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}return}
@@ -186,6 +189,8 @@ document.addEventListener("click",ev=>{
   if(t.dataset.cd){persist({["c_"+t.dataset.cd]:""});editing=null;render();return}
   if(t.dataset.cx){editing=null;render();return}
   if(t.dataset.go){go(t.dataset.go);return}
+  if(t.id==="xpdf"){exportFile("pdf");return}
+  if(t.id==="xls"){exportFile("xlsx");return}
   if(t.id==="back"){const r=route();
     if(r.e!==undefined&&DATA[r.f].e.length>1)go("f"+r.f);else go("");return}
   if(t.dataset.k){const k=t.dataset.k,v=t.dataset.v;persist({[k]:S[k]===v?"":v});
@@ -202,6 +207,132 @@ document.addEventListener("click",ev=>{
     else{S={};try{localStorage.removeItem(LS)}catch(e){}}
     render();toast("Remis à zéro")}
 });
+/* ---------- export PDF / Excel ---------- */
+function nowInfo(){const d=new Date(),p=n=>String(n).padStart(2,"0");
+  return{stamp:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`,
+         txt:`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} à ${p(d.getHours())}:${p(d.getMinutes())}`}}
+const ST={ok:"OK",nok:"NOK","":"À faire"};
+function flatRows(){const o=[];DATA.forEach((F,f)=>F.e.forEach((E,e)=>E.c.forEach((lab,c)=>{
+  const k=key(f,e,c);o.push({fam:F.f,eq:E.r,lab,st:S[k]||"",cm:S["c_"+k]||""})})));return o}
+
+/* --- zip minimal (sans compression) pour le fichier Excel --- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function makeZip(files,type){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+  const dt=new Date(),time=(dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()>>1),date=((dt.getFullYear()-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate();
+  for(const f of files){const nm=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data),sz=data.length;
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(time),...u16(date),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0)]);
+    parts.push(lh,nm,data);cd.push({nm,crc,sz,off});off+=lh.length+nm.length+sz}
+  let csize=0;
+  for(const c of cd){const h=new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(time),...u16(date),...u32(c.crc),...u32(c.sz),...u32(c.sz),...u16(c.nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(c.off)]);
+    parts.push(h,c.nm);csize+=h.length+c.nm.length}
+  parts.push(new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(cd.length),...u16(cd.length),...u32(csize),...u32(off),0,0]));
+  return new Blob(parts,{type})}
+
+/* --- Excel --- */
+function buildXLSX(){
+  const X=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const cs=(r,v,s)=>`<c r="${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+  const cn=(r,v,s)=>`<c r="${r}" s="${s}"><v>${v}</v></c>`;
+  const R=flatRows(),n=nowInfo(),cnt={ok:0,nok:0,"":0};R.forEach(x=>cnt[x.st]++);
+  const HR=7,first=HR+1,last=HR+R.length;
+  let rows=`<row r="1" ht="22" customHeight="1">${cs("A1","Auto-contrôles électriques R+4",5)}</row>`
+   +`<row r="2">${cs("A2","Export du "+n.txt,9)}</row>`
+   +`<row r="3">${cs("A3","OK",2)}${cn("B3",cnt.ok,2)}</row><row r="4">${cs("A4","NOK",3)}${cn("B4",cnt.nok,3)}</row><row r="5">${cs("A5","À faire",4)}${cn("B5",cnt[""],4)}</row>`
+   +`<row r="${HR}" ht="20" customHeight="1">${["Famille","Équipement","Contrôle","Test élec.","Commentaire"].map((h,i)=>cs("ABCDE"[i]+HR,h,1)).join("")}</row>`;
+  R.forEach((x,i)=>{const r=first+i,sty=x.st==="ok"?2:x.st==="nok"?3:4;
+    rows+=`<row r="${r}">${cs("A"+r,x.fam,6)}${cs("B"+r,x.eq,6)}${cs("C"+r,x.lab,6)}${cs("D"+r,ST[x.st],sty)}${cs("E"+r,x.cm,7)}</row>`});
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:E${last}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="${HR}" topLeftCell="A${first}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="30" customWidth="1"/><col min="3" max="3" width="30" customWidth="1"/><col min="4" max="4" width="12" customWidth="1"/><col min="5" max="5" width="55" customWidth="1"/></cols><sheetData>${rows}</sheetData><autoFilter ref="A${HR}:E${last}"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>`;
+  const bd='<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border>';
+  const fill=c=>`<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const font=(b,sz,c)=>`<font>${b?"<b/>":""}<sz val="${sz}"/><color rgb="${c}"/><name val="Arial"/></font>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="7">${font(0,10,"FF000000")}${font(1,10,"FFFFFFFF")}${font(1,10,"FF1E7B1D")}${font(1,10,"FFC00010")}${font(0,10,"FF777777")}${font(1,14,"FF000000")}${font(0,9,"FF777777")}</fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill("FF262626")}${fill("FFE3F3E2")}${fill("FFFDE3E5")}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const NS='xmlns="http://schemas.openxmlformats.org/package/2006/relationships"';
+  return makeZip([
+   {name:"[Content_Types].xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+   {name:"_rels/.rels",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships ${NS}><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+   {name:"xl/workbook.xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Récap R+4" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Récap R+4'!$A$${HR}:$E$${last}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">'Récap R+4'!$${HR}:$${HR}</definedName></definedNames></workbook>`},
+   {name:"xl/_rels/workbook.xml.rels",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships ${NS}><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+   {name:"xl/styles.xml",data:styles},{name:"xl/worksheets/sheet1.xml",data:sheet}
+  ],"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
+
+/* --- PDF (A4, Helvetica, sans police intégrée) --- */
+function pdfStr(s){const map={"—":0x97,"–":0x96,"’":0x92,"‘":0x91,"“":0x93,"”":0x94,"…":0x85,"€":0x80,"•":0x95};
+  let o="";for(const ch of String(s)){let c=ch.codePointAt(0);if(map[ch]!==undefined)c=map[ch];else if(c>255)c=63;if(c<32)c=32;
+    o+=(c===40||c===41||c===92)?"\\"+String.fromCharCode(c):String.fromCharCode(c)}return o}
+function wrapText(s,maxW,size){const cw=size*0.52,max=Math.max(8,Math.floor(maxW/cw)),out=[];
+  for(const para of String(s).split(/\n/)){let line="";for(let w of para.split(/\s+/)){if(!w)continue;
+    while(w.length>max){if(line){out.push(line);line=""}out.push(w.slice(0,max));w=w.slice(max)}
+    if((line?line+" "+w:w).length>max){out.push(line);line=w}else line=line?line+" "+w:w}
+    out.push(line)}return out.length?out:[""]}
+function buildPDF(){
+  const W=595,H=842,M=40,pages=[],n=nowInfo(),R=flatRows();
+  const C={blk:"0 0 0",wht:"1 1 1",red:"1 0 0",ok:"0.12 0.48 0.11",nok:"0.75 0 0.06",gry:"0.42 0.42 0.42",lt:"0.94 0.94 0.94",bar:"0.82 0.82 0.82"};
+  let cur,y;
+  const rect=(x,yy,w,h,c)=>cur.push(`${c} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`);
+  const txt=(x,yy,s,sz,b,c)=>cur.push(`BT /${b?"F2":"F1"} ${sz} Tf ${c} rg ${x.toFixed(1)} ${yy.toFixed(1)} Td (${pdfStr(s)}) Tj ET`);
+  const rtxt=(xr,yy,s,sz,b,c)=>txt(xr-String(s).length*sz*(b?0.56:0.52),yy,s,sz,b,c);
+  const page=()=>{cur=[];pages.push(cur);y=H-M};
+  const need=h=>{if(y-h<M+16)page()};
+  page();
+  rect(0,H-92,W,92,C.blk);rect(0,H-96,W,4,C.red);
+  txt(M,H-46,"Auto-contrôles électriques R+4",20,1,C.wht);
+  txt(M,H-68,"Récapitulatif du "+n.txt+"  -  Bâtiment C",10,0,C.wht);
+  y=H-96-30;
+  const cnt={ok:0,nok:0,"":0};R.forEach(x=>cnt[x.st]++);const tot=R.length;
+  txt(M,y,String(cnt.ok),22,1,C.ok);txt(M+34,y,"OK",11,1,C.ok);
+  txt(M+120,y,String(cnt.nok),22,1,C.nok);txt(M+154,y,"NOK",11,1,C.nok);
+  txt(M+250,y,String(cnt[""]),22,1,C.gry);txt(M+290,y,"à faire",11,1,C.gry);
+  rtxt(W-M,y,Math.round((cnt.ok+cnt.nok)/tot*100)+" % testé",11,1,C.blk);
+  y-=18;const bw=W-2*M;rect(M,y,bw,8,C.bar);rect(M,y,bw*cnt.ok/tot,8,C.ok);rect(M+bw*cnt.ok/tot,y,bw*cnt.nok/tot,8,C.nok);
+  y-=30;
+  const SC=M+250,CC=M+305,CW=W-M-CC;
+  let curFam="";
+  const groups=[];R.forEach(x=>{const g=groups[groups.length-1];if(g&&g.eq===x.eq&&g.fam===x.fam)g.rows.push(x);else groups.push({fam:x.fam,eq:x.eq,rows:[x]})});
+  const rowH=x=>Math.max(15,wrapText(x.cm,CW,9).length*11+4);
+  const head=(g,suite)=>{if(g.fam!==curFam&&!suite){need(60);curFam=g.fam;txt(M,y-10,g.fam,13,1,C.blk);rect(M,y-16,W-2*M,1,C.blk);y-=26}
+    rect(M,y-14,W-2*M,17,C.lt);const d=g.rows.filter(r=>r.st).length;
+    txt(M+6,y-9,g.eq+(suite?" (suite)":""),10,1,C.blk);rtxt(W-M-6,y-9,d+"/"+g.rows.length,10,1,d===g.rows.length?C.ok:C.gry);y-=19};
+  for(const g of groups){
+    need((g.fam!==curFam?42:0)+19+rowH(g.rows[0]));head(g,false);
+    for(const x of g.rows){const h=rowH(x);
+      if(y-h<M+16){page();head(g,true)}
+      txt(M+8,y-10,x.lab,10,0,C.blk);
+      txt(SC,y-10,ST[x.st],10,1,x.st==="ok"?C.ok:x.st==="nok"?C.nok:C.gry);
+      wrapText(x.cm,CW,9).forEach((l,i)=>{if(l)txt(CC,y-10-i*11,l,9,0,C.blk)});
+      rect(M,y-h+1,W-2*M,0.4,C.bar);y-=h}
+    y-=8}
+  pages.forEach((c,i)=>{cur=c;txt(M,22,"Auto-contrôles R+4 - récap du "+n.txt,8,0,C.gry);rtxt(W-M,22,"Page "+(i+1)+"/"+pages.length,8,0,C.gry)});
+  const body=[];body[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  body[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  body[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  const kids=[];
+  pages.forEach((c,i)=>{const po=5+i*2,co=po+1,st=c.join("\n");kids.push(po+" 0 R");
+    body[po]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${co} 0 R >>`;
+    body[co]=`<< /Length ${st.length} >>\nstream\n${st}\nendstream`});
+  body[2]=`<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${pages.length} >>`;
+  let out="%PDF-1.4\n%"+String.fromCharCode(226,227,207,211)+"\n";const offs=[];
+  for(let i=1;i<body.length;i++){offs[i]=out.length;out+=`${i} 0 obj\n${body[i]}\nendobj\n`}
+  const xr=out.length;
+  out+=`xref\n0 ${body.length}\n0000000000 65535 f \n`+offs.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${body.length} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0)&255)],{type:"application/pdf"})}
+
+/* --- envoi : menu de partage de l'iPhone, sinon téléchargement --- */
+async function deliver(blob,name){
+  const file=new File([blob],name,{type:blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}
+  catch(e){if(e&&e.name==="AbortError")return}
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);toast("Téléchargement lancé")}
+function exportFile(kind){
+  try{const st=nowInfo().stamp;
+    if(kind==="pdf")deliver(buildPDF(),"Auto-controles-R4_"+st+".pdf");
+    else deliver(buildXLSX(),"Auto-controles-R4_"+st+".xlsx")}
+  catch(e){toast("Export impossible")}}
+
 window.addEventListener("hashchange",()=>{const ta=$("cmt");if(editing&&ta){persist({["c_"+editing]:ta.value.trim()})}editing=null;window.scrollTo(0,0);render()});
 
 try{const raw=localStorage.getItem(LS);if(raw)S=JSON.parse(raw)||{}}catch(e){}
