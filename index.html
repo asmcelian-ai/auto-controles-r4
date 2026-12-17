@@ -74,6 +74,15 @@ main{padding:14px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe
 .btn.nok.on{background:var(--nok);color:#fff}
 .all{appearance:none;border:0;background:var(--ok);color:#fff;font:inherit;font-weight:700;font-size:17px;height:56px;border-radius:12px;cursor:pointer}
 .all[disabled]{background:var(--line);color:var(--muted);cursor:default}
+.cm{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:15px;text-align:left;padding:8px 4px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cm.has{color:var(--fg);text-decoration:none;font-weight:700}
+.cm.has span{display:block;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.cmbox{display:flex;flex-direction:column;gap:8px}
+.cmbox textarea{width:100%;min-height:84px;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);resize:vertical}
+.cmbox .row{display:flex;gap:8px}
+.cmbox button{flex:1;height:46px;border-radius:10px;font:inherit;font-weight:700;border:0;cursor:pointer}
+.cmsave{background:var(--fg);color:var(--bg)}
+.cmdel{background:var(--bg);color:var(--muted)}
 .tools{display:flex;gap:10px;margin-top:8px}
 .ghost{appearance:none;flex:1;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:14px;height:46px;border-radius:10px;cursor:pointer}
 .ghost.warn{border-color:var(--nok);color:var(--nok)}
@@ -102,7 +111,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 <script>
 const DATA=[{"f":"LAC","e":[{"r":"C-N4-4305-LAC-401","c":["Alim 230 V","Alim 24 V","ETOR BOA","Thermostat"]},{"r":"C-N4-4312-LAC-402","c":["Alim 230 V","Alim 24 V","ETOR BOA","Thermostat"]},{"r":"C-N4-4317-LAC-403","c":["Alim 230 V","Alim 24 V","ETOR BOA","Thermostat"]}]},{"f":"FAC","e":[{"r":"C-N4-4305-FAC-401.1","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.2","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.3","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.4","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4305-FAC-401.5","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.1","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.2","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.3","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.4","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.5","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]},{"r":"C-N4-4312-FAC-402.6","c":["Alim 230 V","Alim 24 V","Alim VAR","Alim extracteur","Arrêt urgence"]}]},{"f":"HFC","e":[{"r":"C-N4-H-002","c":["Alim registre","Alim variateur","Alim extracteur","Odm Variateur sur FdC registre","Inter"]},{"r":"C-N4-H001","c":["Alim registre","Alim variateur","Alim extracteur","Odm Variateur sur FdC registre","Inter"]}]},{"f":"VC","e":[{"r":"C-N4-K7-01","c":["Alim 230 V"]},{"r":"C-N4-K7-02","c":["Alim 230 V"]},{"r":"C-N4-K7-03","c":["Alim 230 V"]},{"r":"C-N4-K7-04","c":["Alim 230 V"]},{"r":"Batterie 401","c":["Alim 230 V"]},{"r":"Batterie 402","c":["Alim 230 V"]}]},{"f":"CC100","e":[{"r":"CC100 (repère à confirmer)","c":["Alim CC100","Alim variateur","Alim Sonde P","Alim extracteur"]}]},{"f":"AV","e":[{"r":"C-N4-A-001","c":["Alim extracteur"]},{"r":"C-N4-A-002","c":["Alim extracteur"]}]},{"f":"VMC","e":[{"r":"VMC (repère à confirmer)","c":["Défaut VMC"]}]},{"f":"BECS","e":[{"r":"BEC-C-N4-001","c":["Alim"]},{"r":"BEC-C-N4-002","c":["Alim"]},{"r":"BEC-C-N4-003","c":["Alim"]},{"r":"BEC-C-N4-004","c":["Alim"]},{"r":"BEC-C-N4-005","c":["Alim"]},{"r":"BEC-C-N4-006","c":["Alim"]}]},{"f":"BOA","e":[{"r":"C-N4-4305-RMO-401.6","c":["Alim","Inter"]},{"r":"C-N4-4312-RMO-402.8","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.1","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.2","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.3","c":["Alim","Inter"]},{"r":"C-N4-4317-RMO-403.4","c":["Alim","Inter"]}]}];
 const LS="autocontroles-r4";
-let S={}, doc=null, exists=false, pending=0, chain=Promise.resolve(), armed=false;
+let S={}, doc=null, exists=false, pending=0, chain=Promise.resolve(), armed=false, editing=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key=(f,e,c)=>f+"_"+e+"_"+c;
@@ -135,21 +144,23 @@ function render(){
       return `<button class="item" type="button" data-go="f${f}"><span class="nm">${esc(F.f)}</span>
         <span class="${pillClass(s)}">${s.o+s.n}/${s.t}</span>
         <span class="sub">${F.e.length} équipement${F.e.length>1?"s":""}${s.n?` · ${s.n} NOK`:""}</span>${miniBar(s)}</button>`}).join("")
-      +`<div class="tools"><button class="ghost" type="button" id="copy">Copier les NOK</button>
+      +`<div class="tools"><button class="ghost" type="button" id="copy">Copier NOK et commentaires</button>
         <button class="ghost${armed?" warn":""}" type="button" id="reset">${armed?"Confirmer : tout effacer":"Tout remettre à zéro"}</button></div>`;
   }else if(r.e===undefined){
     const F=DATA[r.f]; $("ttl").textContent=F.f;
-    v.innerHTML=F.e.map((E,e)=>{const s=stat(keysEq(r.f,e));
+    v.innerHTML=F.e.map((E,e)=>{const s=stat(keysEq(r.f,e)),nc=keysEq(r.f,e).filter(k=>S["c_"+k]).length;
       return `<button class="item" type="button" data-go="f${r.f}e${e}"><span class="nm">${esc(E.r)}</span>
         <span class="${pillClass(s)}">${s.o+s.n}/${s.t}</span>
-        <span class="sub">${s.n?s.n+" NOK":s.r===0?"Terminé":s.r+" à faire"}</span>${miniBar(s)}</button>`}).join("");
+        <span class="sub">${s.n?s.n+" NOK":s.r===0?"Terminé":s.r+" à faire"}${nc?` · ${nc} commentaire${nc>1?"s":""}`:""}</span>${miniBar(s)}</button>`}).join("");
   }else{
     const E=DATA[r.f].e[r.e]; $("ttl").textContent=E.r;
     const s=stat(keysEq(r.f,r.e));
-    v.innerHTML=E.c.map((lab,c)=>{const k=key(r.f,r.e,c),st=S[k]||"";
+    v.innerHTML=E.c.map((lab,c)=>{const k=key(r.f,r.e,c),st=S[k]||"",tx=S["c_"+k]||"";
+      const note=editing===k?`<div class="cmbox"><textarea id="cmt" rows="3" enterkeyhint="done" placeholder="Commentaire">${esc(tx)}</textarea><div class="row"><button class="cmsave" type="button" data-cs="${k}">Enregistrer</button>${tx?`<button class="cmdel" type="button" data-cd="${k}">Supprimer</button>`:`<button class="cmdel" type="button" data-cx="1">Annuler</button>`}</div></div>`
+        :tx?`<button class="cm has" type="button" data-ce="${k}">Commentaire<span>${esc(tx)}</span></button>`:`<button class="cm" type="button" data-ce="${k}">Ajouter un commentaire</button>`;
       return `<div class="ctl${st?" s-"+st:""}"><div class="lb">${esc(lab)}</div><div class="btns">
         <button class="btn ok${st==="ok"?" on":""}" type="button" data-k="${k}" data-v="ok" aria-pressed="${st==="ok"}">OK</button>
-        <button class="btn nok${st==="nok"?" on":""}" type="button" data-k="${k}" data-v="nok" aria-pressed="${st==="nok"}">NOK</button></div></div>`}).join("")
+        <button class="btn nok${st==="nok"?" on":""}" type="button" data-k="${k}" data-v="nok" aria-pressed="${st==="nok"}">NOK</button></div>${note}</div>`}).join("")
       +`<button class="all" type="button" id="all"${s.r===0?" disabled":""}>Tout le reste en OK</button>
         <div class="hint">Un second appui sur le même bouton annule le choix.</div>`;
   }
@@ -167,7 +178,13 @@ function persist(patch){
 }
 
 document.addEventListener("click",ev=>{
-  const t=ev.target.closest("[data-go],[data-k],#all,#back,#copy,#reset"); if(!t)return;
+  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#copy,#reset"); if(!t)return;
+  const ta=$("cmt");
+  if(editing&&ta&&!(t.dataset.cs||t.dataset.cd||t.dataset.cx)){persist({["c_"+editing]:ta.value.trim()});editing=null}
+  if(t.dataset.ce){editing=t.dataset.ce;render();const a=$("cmt");if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}return}
+  if(t.dataset.cs){persist({["c_"+t.dataset.cs]:ta?ta.value.trim():""});editing=null;render();return}
+  if(t.dataset.cd){persist({["c_"+t.dataset.cd]:""});editing=null;render();return}
+  if(t.dataset.cx){editing=null;render();return}
   if(t.dataset.go){go(t.dataset.go);return}
   if(t.id==="back"){const r=route();
     if(r.e!==undefined&&DATA[r.f].e.length>1)go("f"+r.f);else go("");return}
@@ -175,9 +192,9 @@ document.addEventListener("click",ev=>{
     try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}render();return}
   if(t.id==="all"){const r=route(),p={};keysEq(r.f,r.e).forEach(k=>{if(!S[k])p[k]="ok"});persist(p);render();return}
   if(t.id==="copy"){
-    const L=[];DATA.forEach((F,f)=>F.e.forEach((E,e)=>{const bad=E.c.filter((_,c)=>S[key(f,e,c)]==="nok");if(bad.length)L.push(E.r+" : "+bad.join(", "))}));
-    const txt=L.length?"NOK R+4\n"+L.join("\n"):"Aucun NOK";
-    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Copié"),()=>toast(L.length?L.length+" équipement(s) NOK":"Aucun NOK"));return}
+    const L=[];DATA.forEach((F,f)=>F.e.forEach((E,e)=>{const rows=[];E.c.forEach((lab,c)=>{const k=key(f,e,c),st=S[k],cm=S["c_"+k];if(st==="nok"||cm)rows.push("  "+lab+" : "+(st==="nok"?"NOK":st==="ok"?"OK":"à faire")+(cm?" - "+cm:""))});if(rows.length)L.push(E.r+"\n"+rows.join("\n"))}));
+    const txt=L.length?"Récap R+4 (NOK et commentaires)\n"+L.join("\n"):"Aucun NOK ni commentaire";
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Copié"),()=>toast(L.length?L.length+" équipement(s) à signaler":"Rien à signaler"));return}
   if(t.id==="reset"){
     if(!armed){armed=true;render();setTimeout(()=>{armed=false;if(!route().f&&route().f!==0)render()},4000);return}
     armed=false;const p={};Object.keys(S).forEach(k=>p[k]="");
@@ -185,7 +202,7 @@ document.addEventListener("click",ev=>{
     else{S={};try{localStorage.removeItem(LS)}catch(e){}}
     render();toast("Remis à zéro")}
 });
-window.addEventListener("hashchange",()=>{window.scrollTo(0,0);render()});
+window.addEventListener("hashchange",()=>{const ta=$("cmt");if(editing&&ta){persist({["c_"+editing]:ta.value.trim()})}editing=null;window.scrollTo(0,0);render()});
 
 try{const raw=localStorage.getItem(LS);if(raw)S=JSON.parse(raw)||{}}catch(e){}
 render();
