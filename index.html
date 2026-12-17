@@ -73,6 +73,7 @@ main{padding:14px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe
 .btn.ok.on{background:var(--ok);color:#fff}
 .btn.nok.on{background:var(--nok);color:#fff}
 .all{appearance:none;border:0;background:var(--ok);color:#fff;font:inherit;font-weight:700;font-size:17px;height:56px;border-radius:12px;cursor:pointer}
+.done{appearance:none;border:0;background:var(--fg);color:var(--bg);font:inherit;font-weight:700;font-size:18px;height:60px;border-radius:12px;cursor:pointer;margin-top:10px;width:100%}
 .all[disabled]{background:var(--line);color:var(--muted);cursor:default}
 .cm{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:15px;text-align:left;padding:8px 4px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .cm.has{color:var(--fg);text-decoration:none;font-weight:700}
@@ -136,7 +137,7 @@ function go(h){location.hash=h}
 
 function render(){
   const r=route(), a=stat(keysAll());
-  $("top").classList.toggle("nav",r.f!==undefined);
+  $("top").classList.toggle("nav",r.f!==undefined);$("back").textContent=(r.e!==undefined)?"✓ Valider":"‹ Retour";
   $("sum").innerHTML=`<div class="bar"><i class="o" style="width:${a.o/a.t*100}%"></i><i class="n" style="width:${a.n/a.t*100}%"></i></div>
     <div class="counts"><span class="c-ok"><b>${a.o}</b> OK</span><span class="c-nok"><b>${a.n}</b> NOK</span><span class="c-rest"><b>${a.r}</b> à faire</span></div>`;
   const v=$("view");
@@ -165,7 +166,8 @@ function render(){
         <button class="btn ok${st==="ok"?" on":""}" type="button" data-k="${k}" data-v="ok" aria-pressed="${st==="ok"}">OK</button>
         <button class="btn nok${st==="nok"?" on":""}" type="button" data-k="${k}" data-v="nok" aria-pressed="${st==="nok"}">NOK</button></div>${note}</div>`}).join("")
       +`<button class="all" type="button" id="all"${s.r===0?" disabled":""}>Tout le reste en OK</button>
-        <div class="hint">Un second appui sur le même bouton annule le choix.</div>`;
+        <button class="done" type="button" id="done">✓ Valider</button>
+        <div class="hint">Chaque choix est enregistré dès que vous appuyez. Un second appui sur le même bouton annule le choix.</div>`;
   }
 }
 
@@ -181,7 +183,7 @@ function persist(patch){
 }
 
 document.addEventListener("click",ev=>{
-  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#copy,#reset,#xpdf,#xls,#bksave,#bkload"); if(!t)return;
+  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#done,#copy,#reset,#xpdf,#xls,#bksave,#bkload"); if(!t)return;
   const ta=$("cmt");
   if(editing&&ta&&!(t.dataset.cs||t.dataset.cd||t.dataset.cx)){persist({["c_"+editing]:ta.value.trim()});editing=null}
   if(t.dataset.ce){editing=t.dataset.ce;render();const a=$("cmt");if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}return}
@@ -193,6 +195,9 @@ document.addEventListener("click",ev=>{
   if(t.id==="bksave"){saveBackup();return}
   if(t.id==="bkload"){$("bkfile").click();return}
   if(t.id==="xls"){exportFile("xlsx");return}
+  if(t.id==="done"||(t.id==="back"&&route().e!==undefined)){const r=route(),s=stat(keysEq(r.f,r.e));
+    toast("Enregistré · "+(s.o+s.n)+"/"+s.t+" contrôlés"+(s.n?" · "+s.n+" NOK":""));
+    if(DATA[r.f].e.length>1)go("f"+r.f);else go("");return}
   if(t.id==="back"){const r=route();
     if(r.e!==undefined&&DATA[r.f].e.length>1)go("f"+r.f);else go("");return}
   if(t.dataset.k){const k=t.dataset.k,v=t.dataset.v;persist({[k]:S[k]===v?"":v});
