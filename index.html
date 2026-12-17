@@ -146,7 +146,7 @@ function render(){
       return `<button class="item" type="button" data-go="f${f}"><span class="nm">${esc(F.f)}</span>
         <span class="${pillClass(s)}">${s.o+s.n}/${s.t}</span>
         <span class="sub">${F.e.length} équipement${F.e.length>1?"s":""}${s.n?` · ${s.n} NOK`:""}</span>${miniBar(s)}</button>`}).join("")
-      +`<div class="exp"><button class="export" type="button" id="xpdf">Exporter en PDF</button><button class="export" type="button" id="xls">Exporter en Excel</button></div><p class="hint">Récap complet à l'instant T : OK, NOK, à faire et commentaires.</p>`
+      +`<div class="exp"><button class="export" type="button" id="xpdf">Exporter en PDF</button><button class="export" type="button" id="xls">Exporter en Excel</button></div><p class="hint">Récap complet à l'instant T : OK, NOK, à faire et commentaires.</p><div class="exp"><button class="ghost" type="button" id="bksave">Sauvegarder (fichier)</button><button class="ghost" type="button" id="bkload">Charger une sauvegarde</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p class="hint">Pour copier vos données sur un autre appareil : sauvegardez ici, puis chargez le fichier là-bas.</p>`
       +`<div class="tools"><button class="ghost" type="button" id="copy">Copier NOK et commentaires</button>
         <button class="ghost${armed?" warn":""}" type="button" id="reset">${armed?"Confirmer : tout effacer":"Tout remettre à zéro"}</button></div>`;
   }else if(r.e===undefined){
@@ -181,7 +181,7 @@ function persist(patch){
 }
 
 document.addEventListener("click",ev=>{
-  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#copy,#reset,#xpdf,#xls"); if(!t)return;
+  const t=ev.target.closest("[data-go],[data-k],[data-ce],[data-cs],[data-cd],[data-cx],#all,#back,#copy,#reset,#xpdf,#xls,#bksave,#bkload"); if(!t)return;
   const ta=$("cmt");
   if(editing&&ta&&!(t.dataset.cs||t.dataset.cd||t.dataset.cx)){persist({["c_"+editing]:ta.value.trim()});editing=null}
   if(t.dataset.ce){editing=t.dataset.ce;render();const a=$("cmt");if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}return}
@@ -190,6 +190,8 @@ document.addEventListener("click",ev=>{
   if(t.dataset.cx){editing=null;render();return}
   if(t.dataset.go){go(t.dataset.go);return}
   if(t.id==="xpdf"){exportFile("pdf");return}
+  if(t.id==="bksave"){saveBackup();return}
+  if(t.id==="bkload"){$("bkfile").click();return}
   if(t.id==="xls"){exportFile("xlsx");return}
   if(t.id==="back"){const r=route();
     if(r.e!==undefined&&DATA[r.f].e.length>1)go("f"+r.f);else go("");return}
@@ -333,6 +335,22 @@ function exportFile(kind){
     else deliver(buildXLSX(),"Auto-controles-R4_"+st+".xlsx")}
   catch(e){toast("Export impossible")}}
 
+
+/* ---------- sauvegarde / restauration par fichier ---------- */
+function saveBackup(){
+  const n=nowInfo(),data={app:"autocontroles-r4",v:1,date:n.txt,S:S};
+  deliver(new Blob([JSON.stringify(data)],{type:"application/json"}),"Sauvegarde-Auto-controles-R4_"+n.stamp+".json")}
+function loadBackup(file){
+  const fr=new FileReader();
+  fr.onload=()=>{try{const d=JSON.parse(fr.result);
+      if(!d||d.app!=="autocontroles-r4"||typeof d.S!=="object"||!d.S)throw 0;
+      const nb=Object.keys(d.S).filter(k=>d.S[k]&&k.indexOf("c_")!==0).length;
+      if(!confirm("Charger la sauvegarde du "+(d.date||"?")+" ("+nb+" contrôles renseignés) ?\nCela remplace les données actuelles de cet appareil."))return;
+      const p={};Object.keys(S).forEach(k=>p[k]="");Object.keys(d.S).forEach(k=>p[k]=d.S[k]);
+      persist(p);render();toast("Sauvegarde chargée")}
+    catch(e){toast("Fichier non reconnu")}};
+  fr.readAsText(file)}
+document.addEventListener("change",ev=>{if(ev.target.id==="bkfile"){const f=ev.target.files[0];ev.target.value="";if(f)loadBackup(f)}});
 window.addEventListener("hashchange",()=>{const ta=$("cmt");if(editing&&ta){persist({["c_"+editing]:ta.value.trim()})}editing=null;window.scrollTo(0,0);render()});
 
 try{const raw=localStorage.getItem(LS);if(raw)S=JSON.parse(raw)||{}}catch(e){}
