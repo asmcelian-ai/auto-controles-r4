@@ -219,6 +219,7 @@ function renderEmpty(r){
   $("ttl").textContent=TSHORT[r.t]+" · "+BATS[r.b].replace("Bâtiment","Bât.")+" · "+lvName(r.n);
   $("view").innerHTML=`<div class="empty"><b>Liste à venir</b><br>${r.t==="auto"?"Les auto-contrôles automatisme de ce niveau ne sont pas encore définis.":"Les équipements de ce niveau ne sont pas encore renseignés."}</div>`}
 function render(){
+  if(!isLogged())return renderGate();
   const r=route();
   $("top").classList.toggle("nav",r.t!==undefined);$("back").textContent=(r.e!==undefined)?"✓ Valider":"‹ Retour";
   $("sum").innerHTML="";
@@ -361,22 +362,29 @@ function syncKind(){return !sb||!sbUser?"off":!navigator.onLine?"offline":syncEr
 function syncLabel(){const k=syncKind(),n=pendingN();
   return k==="ok"?"✓ Synchronisé avec l'équipe":k==="pending"?"⟳ "+n+" modification(s) à envoyer":k==="offline"?"Hors ligne"+(n?" · "+n+" en attente":""):k==="error"?"Erreur de synchronisation, nouvel essai automatique":"Non connecté : données seulement sur cet appareil"}
 function updateSyncUI(){const d=$("sync");if(d){d.className="dot "+syncKind();d.title=syncLabel()}const e=$("teamstat");if(e)e.textContent=syncLabel()}
+const LGF="autocontroles-r4-logged";
+function isLogged(){try{const v=localStorage.getItem(LGF);return v==="1"||(v===null&&!!localStorage.getItem(SYN))}catch(e){return true}}
+function loginForm(){return `<input type="email" id="lgmail" autocomplete="username" autocapitalize="none" placeholder="E-mail de l'équipe"><input type="password" id="lgpass" autocomplete="current-password" placeholder="Mot de passe">
+    <button class="export" type="button" id="login">Se connecter</button><p class="err" id="lgerr"></p>`}
 function teamBlock(){
   if(!sb)return `<div class="team"><div class="st">Synchronisation indisponible (bibliothèque non chargée).</div></div>`;
   if(sbUser)return `<div class="team"><div class="th2"><b>Connecté</b><button class="ghost" type="button" id="logout" style="flex:none;padding:0 14px;height:40px">Se déconnecter</button></div><div class="st" id="teamstat">${esc(syncLabel())}</div></div>`;
-  return `<div class="team"><div class="st">Connectez-vous avec le compte de l'équipe pour partager les contrôles en direct.</div>
-    <input type="email" id="lgmail" autocomplete="username" autocapitalize="none" placeholder="E-mail de l'équipe"><input type="password" id="lgpass" autocomplete="current-password" placeholder="Mot de passe">
-    <button class="export" type="button" id="login">Se connecter</button><p class="err" id="lgerr"></p></div>`}
+  return `<div class="team"><div class="st">Session expirée ou hors ligne : vos saisies sont gardées sur cet appareil et seront envoyées dès la reconnexion. Reconnectez-vous avec le compte de l'équipe.</div>${loginForm()}</div>`}
+function renderGate(){
+  $("top").classList.remove("nav");$("sum").innerHTML="";$("ttl").textContent="CMP";
+  $("view").innerHTML=`<div class="hero"><img src="cmp.jpg" alt="Chantier CMP"><div class="cap"><small>Chantier</small><b>AUTO-CONTRÔLES CMP</b></div></div>
+    <div class="team"><b>Connexion obligatoire</b><div class="st">Vos contrôles sont partagés avec l'équipe et sauvegardés en ligne. Connectez-vous avec le compte de l'équipe pour commencer.</div>${(sb||window.supabase)?loginForm():'<div class="st">Impossible de charger la connexion. Vérifiez le réseau puis rechargez la page.</div>'}</div>`}
 async function doLogin(){
   const m=($("lgmail")||{}).value,pw=($("lgpass")||{}).value,er=$("lgerr");
+  if(!sb){if(er)er.textContent="Chargement… réessayez dans un instant.";return}
   if(!m||!pw){if(er)er.textContent="Saisissez l'e-mail et le mot de passe.";return}
   if(!navigator.onLine){if(er)er.textContent="Pas de réseau : la première connexion nécessite internet.";return}
   if(er)er.textContent="Connexion…";
   try{const r=await sb.auth.signInWithPassword({email:m.trim(),password:pw});
     if(r.error){if(er)er.textContent=/invalid/i.test(r.error.message||"")?"E-mail ou mot de passe incorrect.":"Connexion impossible : "+(r.error.message||"erreur");return}
-    toast("Connecté")}
+    try{localStorage.setItem(LGF,"1")}catch(e){}render();toast("Connecté")}
   catch(e){if(er)er.textContent="Connexion impossible (réseau)."}}
-async function doLogout(){try{await sb.auth.signOut()}catch(e){}}
+async function doLogout(){try{await sb.auth.signOut()}catch(e){}try{localStorage.setItem(LGF,"0")}catch(e){}location.hash="";render()}
 function track(patch){
   if(!trackOn())return;
   for(const k in patch)outbox[k]=patch[k]||"";
@@ -469,10 +477,10 @@ function syncInit(){
   if(!window.supabase||!window.supabase.createClient)return;
   try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){sb=null;return}
   sb.auth.onAuthStateChange((ev,ses)=>{
-    const was=!!sbUser;sbUser=ses?ses.user:null;
+    const was=!!sbUser;sbUser=ses?ses.user:null;if(sbUser){try{localStorage.setItem(LGF,"1")}catch(e){}}
     setTimeout(()=>{
       if(sbUser&&!sbOn)startSync();else if(!sbUser&&sbOn)stopSync();
-      updateSyncUI();const r=route();if(r.t===undefined&&(!!sbUser!==was||ev==="SIGNED_OUT"))render()},0)});
+      updateSyncUI();const r=route();if(!!sbUser!==was&&(r.t===undefined||!isLogged()))render()},0)});
   window.addEventListener("online",()=>{updateSyncUI();resync()});
   window.addEventListener("offline",updateSyncUI);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&sbOn){dropRT();subscribeRT();resync()}});
