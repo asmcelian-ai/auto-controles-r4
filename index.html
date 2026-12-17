@@ -64,7 +64,7 @@ main{padding:14px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe
 .hero img{width:100%;height:100%;object-fit:cover;display:block}
 .hero .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;display:flex;flex-direction:column;gap:2px}
 .hero .cap small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
-.hero .cap b{font-size:30px;letter-spacing:.04em}
+.hero .cap b{font-size:23px;letter-spacing:.02em;line-height:1.1}
 .big{appearance:none;border:2px solid transparent;border-radius:14px;min-height:92px;padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:inherit;cursor:pointer;text-align:left;width:100%}
 .big small{font-size:14px;opacity:.92}
 .big b{font-size:24px;letter-spacing:.02em}
@@ -192,7 +192,7 @@ function renderHome(){
   $("ttl").textContent="CMP";
   const tile=(t,sub)=>`<button class="big ${t==="elec"?"red":"blk"}" type="button" data-go="${t}"><small>Auto-contrôles</small><b>${TSHORT[t]}</b><small>${sub}</small></button>`;
   const es=sumStat(["C","D"].flatMap(b=>LEVELS.map(l=>scopeStat("elec",b,l[0]))));
-  $("view").innerHTML=`<div class="hero"><img src="cmp.jpg" alt="Chantier CMP"><div class="cap"><small>Chantier</small><b>CMP</b></div></div>`
+  $("view").innerHTML=`<div class="hero"><img src="cmp.jpg" alt="Chantier CMP"><div class="cap"><small>Chantier</small><b>AUTO-CONTRÔLES CMP</b></div></div>`
     +tile("elec",es.t?`${es.o+es.n}/${es.t} contrôles réalisés${es.n?` · ${es.n} NOK`:""}`:"Tests électriques")
     +tile("auto","Liste à venir")
     +`<div class="sect">Données de cet appareil</div><div class="exp"><button class="ghost" type="button" id="bksave">Sauvegarder (fichier)</button><button class="ghost" type="button" id="bkload">Charger une sauvegarde</button><input type="file" id="bkfile" accept=".json,application/json" hidden></div><p class="hint">Pour copier vos données sur un autre appareil : sauvegardez ici, puis chargez le fichier là-bas.</p>`}
